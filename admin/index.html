@@ -383,6 +383,9 @@ body{min-height:100vh;}
 @media (min-width:760px){.alga-admin .list{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 @media (prefers-color-scheme:dark){.alga-admin .when{color:var(--aqua-soft)}.alga-admin .seg button.on[data-st="new"] b{color:#f3c27a}}
 
+/* полосы прокрутки скрыты везде, прокрутка работает */
+html,body,.alga-admin *,.alga-modal,.alga-modal *{scrollbar-width:none;-ms-overflow-style:none}
+html::-webkit-scrollbar,body::-webkit-scrollbar,.alga-admin *::-webkit-scrollbar,.alga-modal::-webkit-scrollbar,.alga-modal *::-webkit-scrollbar{display:none;width:0;height:0}
 /* ── нижнее меню ── */
 .alga-admin #panel{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
 .alga-admin .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);
@@ -954,7 +957,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202162209';
+const ALGA_BUILD = '20261202162543';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
