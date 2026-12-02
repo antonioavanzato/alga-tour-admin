@@ -305,6 +305,8 @@ body{min-height:100vh;}
       <h2 class="set-h">Настройки</h2>
       <div class="set-card set-me"><span class="set-ava" id="setAva">К</span><span><b id="setName">—</b><small id="setMail"></small></span></div>
 
+      <div class="set-card set-db"><span class="set-ic" id="setDbSlot"></span><span class="set-tx"><b>База заявок</b><small id="dbState">Подключаемся…</small></span></div>
+
       <div class="set-lbl">Уведомления</div>
       <button type="button" class="set-card set-row" id="bellBtn">
         <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
@@ -327,7 +329,7 @@ body{min-height:100vh;}
     </div>
     <nav class="tabbar" id="tabbar">
       <button type="button" class="on" data-v="vList" aria-label="Заявки" title="Заявки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span class="tb-l">Заявки</span><i class="tb-badge" id="tbBadge"></i></button>
-      <button type="button" data-v="vCal" aria-label="Календарь" title="Календарь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tb-l">Календарь</span></button>
+      <button type="button" data-v="vCal" aria-label="Календарь" title="Календарь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9h18M8 2.5v3.5M16 2.5v3.5"/><text id="calDay" x="12" y="18.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="800" font-family="Manrope,-apple-system,sans-serif">1</text></svg><span class="tb-l">Календарь</span></button>
       <button type="button" data-v="vStats" aria-label="Статистика" title="Статистика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="tb-l">Статистика</span></button>
       <button type="button" data-v="vSet" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tb-l">Настройки</span></button>
     </nav>
@@ -624,7 +626,7 @@ function showPanel() {
   $('helloTxt').textContent = 'Something amazing is going to happen to me today'; fitHello();
   const now = new Date();
   $('userEmail').textContent = now.getDate() + ' ' + ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][now.getMonth()];
-  $('userEmail').prepend($('dbDot'));
+  $('userEmail').textContent = ''; $('setDbSlot').appendChild($('dbDot'));
   $('userEmail').title = authEmail || '';
   if ('Notification' in window && Notification.permission === 'granted') { $('bellBtn').classList.add('on'); enablePush(); }
   knownIds = null; startPolling();
@@ -633,7 +635,7 @@ function showLogin() {
   panel.classList.add('hidden'); loginScreen.classList.remove('hidden'); $('adminPass').value = '';
 }
 
-function setDbDot(ok) { const d = $('dbDot'); if (d) d.classList.toggle('on', ok); }
+function setDbDot(ok) { const d = $('dbDot'); if (d) d.classList.toggle('on', ok); const t = $('dbState'); if (t) t.textContent = ok ? 'Подключено, заявки обновляются' : 'Нет связи. Проверьте интернет'; }
 
 async function loadBookings() {
   let res;
@@ -1016,7 +1018,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202170459';
+const ALGA_BUILD = '20261202170741';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1086,6 +1088,9 @@ $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e
   }, { passive: true });
 })();
 
+/* число сегодняшнего дня в иконке календаря; обновляется после полуночи */
+function setCalDay() { const t = $('calDay'); if (t) t.textContent = new Date().getDate(); }
+setCalDay(); setInterval(setCalDay, 60000); document.addEventListener('visibilitychange', setCalDay);
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false, busy = false;
@@ -1335,6 +1340,15 @@ html,body{background:var(--bg)}
   border-radius:50%;font-size:0;color:transparent;background:#e5484d;border:2px solid #fff;box-shadow:0 1px 3px rgba(229,72,77,.45)}
 .alga-admin .tabbar .tb-badge.show::after{inset:-2px;border-radius:50%}
 .alga-admin .tabbar button.on .tb-badge{border-color:#fff;box-shadow:0 0 0 1px rgba(14,95,118,.25),0 1px 4px rgba(229,72,77,.6)}
+
+/* шапка: только фраза на всю ширину */
+.alga-admin .top-title .user-email{display:none !important}
+.alga-admin .top{min-height:0}
+/* связь с базой в настройках */
+.alga-admin .set-db{margin-top:10px}
+.alga-admin .set-db .set-ic{background:#eef5f7}
+.alga-admin .set-db .db-dot{width:12px;height:12px;margin:0;border-radius:50%}
+.alga-admin .set-db .db-dot.on{box-shadow:0 0 0 5px rgba(43,182,115,.18)}
 </style>
 </body>
 </html>
