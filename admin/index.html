@@ -621,9 +621,10 @@ function showPanel() {
   loginScreen.classList.add('hidden'); panel.classList.remove('hidden');
   if (window.fillSettingsNow) window.fillSettingsNow();
   const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Avanzato' : /alga/i.test(authEmail) ? 'Berlina' : '';
-  $('helloTxt').innerHTML = who ? 'Привет, <b>' + who + '</b>' : 'Привет';
+  $('helloTxt').textContent = 'Something amazing is going to happen to me today'; fitHello();
   const now = new Date();
-  $('userEmail').textContent = ['вс','пн','вт','ср','чт','пт','сб'][now.getDay()] + ', ' + now.getDate() + ' ' + ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][now.getMonth()];
+  $('userEmail').textContent = now.getDate() + ' ' + ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][now.getMonth()];
+  $('userEmail').prepend($('dbDot'));
   $('userEmail').title = authEmail || '';
   if ('Notification' in window && Notification.permission === 'granted') { $('bellBtn').classList.add('on'); enablePush(); }
   knownIds = null; startPolling();
@@ -1016,7 +1017,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202164954';
+const ALGA_BUILD = '20261202165329';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1049,6 +1050,15 @@ window.fillSettingsNow = function fillSettings() {
 };
 window.fillSettingsNow();
 
+/* фраза в шапке: подбираем размер, чтобы влезла целиком в одну строку до даты */
+function fitHello() {
+  const el = $('helloTxt'), h = el && el.parentElement; if (!h) return;
+  el.classList.remove('two'); let fs = 17; el.style.fontSize = fs + 'px';
+  while (fs > 13 && el.scrollWidth > el.clientWidth + 0.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  if (el.scrollWidth > el.clientWidth + 0.5) { el.classList.add('two'); el.style.fontSize = '15px'; } // не влезает читабельно — две ровные строки
+}
+window.addEventListener('resize', fitHello);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHello);
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false, busy = false;
@@ -1267,6 +1277,20 @@ html,body{background:var(--bg)}
 @keyframes algaSegGlow{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(229,72,77,0),0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.35),0 0 14px -2px rgba(229,72,77,.25)}}
 @keyframes algaNumPop{0%{transform:scale(.5)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.alga-admin .seg button.hot b::after,.alga-admin .seg button.hot::before,.alga-admin .seg button.hot.bump b{animation:none}}
+
+/* фраза в шапке вместо приветствия */
+.alga-admin .top-title h1.hello{flex:1;min-width:0}
+.alga-admin .top-title h1.hello #helloTxt{flex:1;min-width:0;display:block;font-family:var(--head);font-weight:500;letter-spacing:.005em;line-height:1.25;
+  background:linear-gradient(100deg,#0e5f76 0%,#1aa6d6 55%,#0f9d63 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  white-space:nowrap;overflow:hidden;text-overflow:clip}
+
+.alga-admin .top-title h1.hello #helloTxt.two{white-space:normal;text-wrap:balance;line-height:1.22}
+.alga-admin .top-title .user-email{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 9px}
+.alga-admin .top-title .user-email .db-dot{margin:0;width:7px;height:7px}
+
+/* пульсирующая точка «Новых» — в правом верхнем уголке блока */
+.alga-admin .seg button.hot b{position:static}
+.alga-admin .seg button.hot b::after{top:8px;right:9px;width:8px;height:8px}
 </style>
 </body>
 </html>
