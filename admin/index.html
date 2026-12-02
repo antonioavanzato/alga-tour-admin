@@ -767,7 +767,10 @@ function render() {
   const cnt = (s) => typed.filter((b) => (b.status || 'new') === s).length;
 
   $('seg').classList.toggle('searching', !!term);
-  $('seg').innerHTML = SEG.map(([k, l]) => `<button type="button" role="tab" data-st="${k}" aria-selected="${!term && curSt === k}" class="${!term && curSt === k ? 'on' : ''}"><b>${cnt(k)}</b>${l}</button>`).join('');
+  $('seg').innerHTML = SEG.map(([k, l]) => `<button type="button" role="tab" data-st="${k}" aria-selected="${!term && curSt === k}" class="${!term && curSt === k ? 'on' : ''}${k === 'new' && cnt(k) > 0 ? ' hot' : ''}"><b>${cnt(k)}</b>${l}</button>`).join('');
+  const segNew = cnt('new');
+  if (segNew > (window._prevSegNew ?? segNew)) { const nb = $('seg').querySelector('[data-st="new"]'); if (nb) nb.classList.add('bump'); }
+  window._prevSegNew = segNew;
   $('tchips').innerHTML = chipList(live).map(([k, l]) => `<button type="button" class="tchip${curType === k ? ' on' : ''}" data-t="${k}">${k ? `<i style="background:${TYPE_COLOR[k]}"></i>` : ''}${l}</button>`).join('');
 
   let rows;
@@ -1013,7 +1016,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202164836';
+const ALGA_BUILD = '20261202164954';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1251,6 +1254,19 @@ html,body{background:var(--bg)}
 .alga-ptr.done{color:#0f7d50 !important}.alga-ptr.fail{color:#c2453d !important}
 .alga-ptr svg:not(.ptr-ring):not(.ptr-ok){display:none}
 @keyframes algaPtrRot{to{transform:rotate(270deg)}}
+
+/* «Новые» в переключателе: живая точка и мягкое свечение, пока есть необработанные */
+.alga-admin .seg button.hot{position:relative}
+.alga-admin .seg button.hot b{position:relative;color:#d9822b}
+.alga-admin .seg button.hot b::after{content:"";position:absolute;top:2px;right:-10px;width:7px;height:7px;border-radius:50%;background:#e5484d;
+  box-shadow:0 0 0 0 rgba(229,72,77,.55);animation:algaDot 1.8s ease-out infinite}
+.alga-admin .seg button.hot::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.0);animation:algaSegGlow 2.4s ease-in-out infinite}
+.alga-admin .seg button.hot.bump b{animation:algaNumPop .65s cubic-bezier(.3,1.6,.5,1)}
+@keyframes algaDot{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}70%,100%{box-shadow:0 0 0 7px rgba(229,72,77,0)}}
+@keyframes algaSegGlow{0%,100%{box-shadow:inset 0 0 0 1.5px rgba(229,72,77,0),0 0 0 0 rgba(229,72,77,0)}50%{box-shadow:inset 0 0 0 1.5px rgba(229,72,77,.35),0 0 14px -2px rgba(229,72,77,.25)}}
+@keyframes algaNumPop{0%{transform:scale(.5)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.alga-admin .seg button.hot b::after,.alga-admin .seg button.hot::before,.alga-admin .seg button.hot.bump b{animation:none}}
 </style>
 </body>
 </html>
