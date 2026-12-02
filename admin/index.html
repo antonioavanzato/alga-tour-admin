@@ -953,6 +953,23 @@ function renderStats(live) {
     ${islTop.length ? `<div class="panel-box"><h3>Острова выезда</h3>${islTop.map(([k, n]) => `<div class="hb"><span>${esc(k)}</span><span class="tr"><i style="width:${n / imax * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>` : ''}`;
 }
 
+/* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
+const ALGA_BUILD = '20261202162209';
+async function checkUpdate() {
+  try {
+    const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) return;
+    const m = /const ALGA_BUILD = '([^']+)'/.exec(await r.text());
+    if (!m || m[1] === ALGA_BUILD) return;
+    if (overlay.classList.contains('show') || pendingDel.size || document.activeElement === $('searchInput')) return; // не мешаем, проверим позже
+    location.reload();
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+window.addEventListener('pageshow', checkUpdate);
+setInterval(() => { if (!document.hidden) checkUpdate(); }, 3 * 60 * 1000);
+checkUpdate();
+
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false;
