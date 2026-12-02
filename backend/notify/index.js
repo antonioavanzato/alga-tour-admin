@@ -63,30 +63,30 @@ async function tgSend(text) {
 function tgMessage(b) {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   const L = [];
-  L.push('🔔 <b>Новая заявка ALGA</b>');
+  L.push('<b>Новая заявка ALGA</b>');
   L.push(`<b>${esc(TYPE_LABEL[b.service_type] || b.service_type)}</b>`);
   L.push('');
-  L.push(`👤 <b>${esc(b.fio) || '—'}</b>`);
-  L.push(`📞 ${esc(b.phone) || '—'}`);
-  if (b.service) L.push(`🏝 ${esc(b.service)}`);
+  L.push(`<b>${esc(b.fio) || '—'}</b>`);
+  L.push(`Телефон: ${esc(b.phone) || '—'}`);
+  if (b.service) L.push(`Услуга: ${esc(b.service)}`);
   if (b.service_type === 'hotel') {
-    if (b.date1) L.push(`📅 Заезд: ${fmtDate(b.date1)}`);
-    if (b.date2) L.push(`📅 Выезд: ${fmtDate(b.date2)}`);
-    if (b.people) L.push(`🚪 Номеров: ${esc(b.people)}`);
-    if (b.guests) L.push(`👥 Гостей: ${esc(b.guests)}`);
+    if (b.date1) L.push(`Заезд: ${fmtDate(b.date1)}`);
+    if (b.date2) L.push(`Выезд: ${fmtDate(b.date2)}`);
+    if (b.people) L.push(`Номеров: ${esc(b.people)}`);
+    if (b.guests) L.push(`Гостей: ${esc(b.guests)}`);
   } else if (b.service_type === 'author') {
-    if (b.date1) L.push(`📅 Начало: ${fmtDate(b.date1)}`);
-    if (b.date2) L.push(`📅 Окончание: ${fmtDate(b.date2)}`);
-    if (b.people) L.push(`👥 Человек: ${esc(b.people)}`);
+    if (b.date1) L.push(`Начало: ${fmtDate(b.date1)}`);
+    if (b.date2) L.push(`Окончание: ${fmtDate(b.date2)}`);
+    if (b.people) L.push(`Человек: ${esc(b.people)}`);
   } else {
-    if (b.date1) L.push(`📅 Дата: ${fmtDate(b.date1)}`);
-    if (b.people) L.push(`👥 Человек: ${esc(b.people)}`);
+    if (b.date1) L.push(`Дата: ${fmtDate(b.date1)}`);
+    if (b.people) L.push(`Человек: ${esc(b.people)}`);
   }
-  if (b.island) L.push(`🚤 Выезд с острова: ${esc(b.island)}`);
-  if (b.transfer) L.push('🚗 Приватный трансфер: да');
-  if (b.notes) L.push(`📝 ${esc(b.notes)}`);
+  if (b.island) L.push(`Выезд с острова: ${esc(b.island)}`);
+  if (b.transfer) L.push('Приватный трансфер: да');
+  if (b.notes) L.push(`Пожелания: ${esc(b.notes)}`);
   L.push('');
-  L.push(`🕒 ${esc(b.received)}`);
+  L.push(`Получена: ${esc(b.received)}`);
   return L.join('\n');
 }
 
@@ -97,7 +97,7 @@ async function pushAll(b) {
   try { subs = (await ddb.send(new ScanCommand({ TableName: SUBS_TABLE }))).Items || []; }
   catch (e) { console.error('scan subs', e.message); return; }
   const payload = JSON.stringify({
-    title: '🔔 Новая заявка ALGA',
+    title: 'Новая заявка ALGA',
     body: `${b.fio || 'Без имени'} · ${TYPE_LABEL[b.service_type] || ''} · ${b.phone || ''}`,
   });
   await Promise.allSettled(subs.map(async (row) => {
