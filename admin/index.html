@@ -335,8 +335,9 @@ body{min-height:100vh;}
 </div>
 
 <div class="alga-modal-overlay" id="modalOverlay"><div class="alga-modal" id="modalBox"></div></div>
-<div class="alga-ptr" id="ptr">
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+<div class="alga-ptr" id="ptr" aria-live="polite">
+  <span class="ptr-ic"><svg viewBox="0 0 24 24" class="ptr-ring"><circle cx="12" cy="12" r="9" class="tr"/><circle cx="12" cy="12" r="9" class="pr" id="ptrPr"/></svg><svg viewBox="0 0 24 24" class="ptr-ok"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg></span>
+  <span class="ptr-tx" id="ptrTx">Потяните, чтобы обновить</span>
 </div>
 
 <style>
@@ -1012,7 +1013,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202164620';
+const ALGA_BUILD = '20261202164836';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1047,27 +1048,45 @@ window.fillSettingsNow();
 
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
-  let ptrStart = null, ptrPulling = false;
-  const PTR_MAX = 90, PTR_TRIG = 65;
+  let ptrStart = null, ptrPulling = false, busy = false;
+  const PTR_MAX = 110, PTR_TRIG = 70, C = 2 * Math.PI * 9;
+  const pr = $('ptrPr'), tx = $('ptrTx');
+  pr.style.strokeDasharray = C;
+  const set = (y, p) => { ptr.style.transform = `translateX(-50%) translateY(${y}px)`; ptr.style.opacity = Math.min(1, p * 1.6); pr.style.strokeDashoffset = C * (1 - Math.min(1, p)); };
+  const hide = () => { ptr.className = 'alga-ptr'; ptr.style.transform = ''; ptr.style.opacity = ''; busy = false; };
   window.addEventListener('touchstart', (e) => {
-    if (panel.classList.contains('hidden')) return;
+    if (busy || panel.classList.contains('hidden')) return;
     if (overlay.classList.contains('show')) return;
-    if (Date.now() - modalClosedAt < 600) return; // жест закрытия модалки не должен дёргать pull-to-refresh
+    if (Date.now() - modalClosedAt < 600) return; // жест закрытия заявки не должен дёргать обновление
     if (window.scrollY > 0) return;
     ptrStart = e.touches[0].clientY; ptrPulling = true;
   }, { passive: true });
   window.addEventListener('touchmove', (e) => {
     if (!ptrPulling || ptrStart === null) return;
     const dy = e.touches[0].clientY - ptrStart;
-    if (dy > 0 && window.scrollY <= 0) { const d = Math.min(dy, PTR_MAX); ptr.style.transform = `translateX(-50%) translateY(${d - 42}px) rotate(${d * 4}deg)`; }
+    if (dy > 0 && window.scrollY <= 0) {
+      const d = Math.min(dy * .6, PTR_MAX * .6), p = dy / PTR_TRIG;
+      ptr.classList.add('pull'); ptr.classList.toggle('ready', dy > PTR_TRIG);
+      tx.textContent = dy > PTR_TRIG ? 'Отпустите' : 'Потяните, чтобы обновить';
+      set(d - 20, p);
+    }
   }, { passive: true });
   window.addEventListener('touchend', (e) => {
     if (!ptrPulling) return;
     ptrPulling = false;
     const dy = e.changedTouches[0].clientY - ptrStart;
     ptrStart = null;
-    if (dy > PTR_TRIG) { ptr.classList.add('spin'); ptr.style.transform = 'translateX(-50%) translateY(15px)'; refreshData(); setTimeout(() => { ptr.classList.remove('spin'); ptr.style.transform = ''; }, 800); }
-    else { ptr.style.transform = ''; }
+    if (dy > PTR_TRIG && authToken) {
+      busy = true; ptr.className = 'alga-ptr pull loading'; tx.textContent = 'Обновляем'; set(18, 1);
+      try { navigator.vibrate && navigator.vibrate(8); } catch (err) {}
+      const t0 = Date.now();
+      loadBookings().then(() => 'Обновлено', () => 'Нет связи').then((msg) => {
+        setTimeout(() => {
+          ptr.className = 'alga-ptr pull ' + (msg === 'Обновлено' ? 'done' : 'fail'); tx.textContent = msg;
+          setTimeout(hide, 900);
+        }, Math.max(0, 500 - (Date.now() - t0)));
+      });
+    } else hide();
   }, { passive: true });
 })();
 </script>
@@ -1209,6 +1228,29 @@ html,body{background:var(--bg)}
 .alga-modal .d-act.tg svg{background:#e3f2fb;color:#1f8fd0}
 .alga-modal .d-act:active{transform:scale(.95);box-shadow:none}
 @media (hover:hover){.alga-modal .d-act:hover{box-shadow:0 6px 18px -10px rgba(16,48,58,.35)}}
+
+/* обновление жестом вниз: матовая капсула с кольцом прогресса */
+.alga-ptr{top:env(safe-area-inset-top) !important;width:auto !important;height:38px !important;padding:0 14px 0 9px;gap:8px;border-radius:999px !important;
+  background:rgba(255,255,255,.88) !important;-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);
+  border:1px solid rgba(227,234,236,.9) !important;box-shadow:0 1px 2px rgba(16,48,58,.06),0 10px 26px -12px rgba(16,48,58,.35) !important;
+  color:#33505a !important;font-family:var(--body);font-size:13px;font-weight:700;white-space:nowrap;opacity:0;
+  transform:translateX(-50%) translateY(-60px);transition:transform .35s cubic-bezier(.22,.8,.24,1),opacity .25s}
+.alga-ptr.pull{transition:none}
+.alga-ptr.loading,.alga-ptr.done,.alga-ptr.fail{transition:transform .35s cubic-bezier(.22,.8,.24,1),opacity .25s}
+.alga-ptr .ptr-ic{position:relative;width:22px;height:22px;flex:none}
+.alga-ptr .ptr-ic svg{position:absolute;inset:0;width:22px;height:22px;fill:none;stroke-linecap:round}
+.alga-ptr .ptr-ring{transform:rotate(-90deg)}
+.alga-ptr .ptr-ring .tr{stroke:#e3eef2;stroke-width:2.6}
+.alga-ptr .ptr-ring .pr{stroke:#1aa6d6;stroke-width:2.6;transition:stroke .2s}
+.alga-ptr.ready .ptr-ring .pr{stroke:#0e5f76}
+.alga-ptr.loading .ptr-ring{animation:algaPtrRot .8s linear infinite}
+.alga-ptr.loading .ptr-ring .pr{stroke-dashoffset:40 !important}
+.alga-ptr .ptr-ok{stroke:#fff;stroke-width:2.6;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.alga-ptr.done .ptr-ring,.alga-ptr.fail .ptr-ring{opacity:0}
+.alga-ptr.done .ptr-ok{opacity:1;transform:none;background:#0f9d63;border-radius:50%;padding:4px;box-sizing:border-box}
+.alga-ptr.done{color:#0f7d50 !important}.alga-ptr.fail{color:#c2453d !important}
+.alga-ptr svg:not(.ptr-ring):not(.ptr-ok){display:none}
+@keyframes algaPtrRot{to{transform:rotate(270deg)}}
 </style>
 </body>
 </html>
