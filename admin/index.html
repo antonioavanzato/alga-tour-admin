@@ -1018,7 +1018,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202170741';
+const ALGA_BUILD = '20261202170911';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1349,6 +1349,11 @@ html,body{background:var(--bg)}
 .alga-admin .set-db .set-ic{background:#eef5f7}
 .alga-admin .set-db .db-dot{width:12px;height:12px;margin:0;border-radius:50%}
 .alga-admin .set-db .db-dot.on{box-shadow:0 0 0 5px rgba(43,182,115,.18)}
+/* фраза ровно по центру */
+.alga-admin .top{justify-content:center}
+.alga-admin .top-title{justify-content:center}
+.alga-admin .top-title h1.hello{justify-content:center;padding:4px 0 !important}
+.alga-admin .top-title h1.hello #helloTxt{text-align:center;flex:0 1 auto}
 </style>
 </body>
 </html>
