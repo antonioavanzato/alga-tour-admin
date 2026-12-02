@@ -619,10 +619,10 @@ $('logoutBtn').addEventListener('click', () => {
 function showPanel() {
   loginScreen.classList.add('hidden'); panel.classList.remove('hidden');
   if (window.fillSettingsNow) window.fillSettingsNow();
-  const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Антон' : /alga/i.test(authEmail) ? 'Катя' : '';
-  $('helloTxt').textContent = who ? 'Привет, ' + who : 'Привет';
+  const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Avanzato' : /alga/i.test(authEmail) ? 'Berlina' : '';
+  $('helloTxt').innerHTML = who ? 'Привет, <b>' + who + '</b>' : 'Привет';
   const now = new Date();
-  $('userEmail').textContent = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][now.getDay()] + ', ' + now.getDate() + ' ' + ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][now.getMonth()];
+  $('userEmail').textContent = ['вс','пн','вт','ср','чт','пт','сб'][now.getDay()] + ', ' + now.getDate() + ' ' + ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][now.getMonth()];
   $('userEmail').title = authEmail || '';
   if ('Notification' in window && Notification.permission === 'granted') { $('bellBtn').classList.add('on'); enablePush(); }
   knownIds = null; startPolling();
@@ -1012,7 +1012,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202164156';
+const ALGA_BUILD = '20261202164348';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1037,7 +1037,7 @@ function updBell() {
 }
 $('bellBtn').addEventListener('click', () => setTimeout(updBell, 400));
 window.fillSettingsNow = function fillSettings() {
-  const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Антон' : /alga/i.test(authEmail) ? 'Катя' : '';
+  const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Avanzato' : /alga/i.test(authEmail) ? 'Berlina' : '';
   $('setName').textContent = who || 'Администратор'; $('setMail').textContent = authEmail || '';
   $('setAva').textContent = (who || 'A')[0];
   const b = ALGA_BUILD, m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(b);
@@ -1178,6 +1178,20 @@ html,body{background:var(--bg)}
 @keyframes algaBadgeBeat{0%,60%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(.96)}30%{transform:scale(1.08)}}
 @keyframes algaBadgePop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.alga-admin .tabbar .tb-badge.show,.alga-admin .tabbar .tb-badge.bump,.alga-admin .tabbar .tb-badge.show::after{animation:none}}
+
+/* шапка в одну строку */
+.alga-admin{padding-top:calc(env(safe-area-inset-top) + 10px) !important}
+.alga-admin .top{margin-bottom:12px;min-height:40px}
+.alga-admin .top-title{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.alga-admin .top-title h1.hello{font-size:19px;font-weight:600;margin:0;padding:0;display:flex;align-items:center;gap:0;min-width:0;line-height:1.2}
+.alga-admin .top-title h1.hello{overflow:visible !important;padding:4px 6px 4px 0 !important}
+.alga-admin .top-title h1.hello .db-dot{flex:none;margin-left:9px}
+.alga-admin .top-title h1.hello #helloTxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alga-admin .top-title h1.hello #helloTxt b{font-weight:700;background:linear-gradient(120deg,#1aa6d6,#0e5f76);-webkit-background-clip:text;background-clip:text;color:transparent}
+.alga-admin .top-title .user-email{margin:0;flex:none;font-size:12.5px;font-weight:700;color:var(--muted);background:#fff;border:1px solid #e6edef;border-radius:999px;padding:5px 11px;max-width:none;box-shadow:0 1px 2px rgba(16,48,58,.04)}
+.alga-admin .top-title .user-email::before{display:none}
+.alga-admin .set-h{font-size:21px;margin-bottom:10px}
+.alga-admin .cal-top{margin-bottom:10px}
 </style>
 </body>
 </html>
