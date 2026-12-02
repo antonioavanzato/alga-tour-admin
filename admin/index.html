@@ -759,7 +759,7 @@ function render() {
   const live = allBookings.filter((b) => !pendingDel.has(b.id));
   const nNew = live.filter((b) => (b.status || 'new') === 'new').length;
   const bd = $('tbBadge');
-  bd.textContent = nNew > 99 ? '99+' : (nNew || ''); bd.classList.toggle('show', nNew > 0);
+  bd.textContent = nNew > 99 ? '99+' : (nNew || ''); bd.setAttribute('aria-label', nNew ? 'Новых заявок: ' + nNew : ''); bd.classList.toggle('show', nNew > 0);
   if (nNew > (window._prevNew ?? nNew)) { bd.classList.remove('bump'); void bd.offsetWidth; bd.classList.add('bump'); }
   window._prevNew = nNew;
   renderCal(live); renderStats(live);
@@ -1017,7 +1017,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202165610';
+const ALGA_BUILD = '20261202170028';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1330,6 +1330,13 @@ html,body{background:var(--bg)}
 .alga-admin .search-clear{position:relative;margin-right:6px}
 .alga-admin .search input::-webkit-search-cancel-button,.alga-admin .search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
 .alga-admin .search input{-webkit-appearance:none;appearance:none}
+
+/* бейдж в меню — просто точка у иконки, цифра видна в блоке «Новые» */
+.alga-admin .tabbar .tb-badge,.alga-admin .tabbar button.on .tb-badge{top:9px;left:calc(50% + 6px);right:auto;min-width:0;width:10px;height:10px;padding:0;
+  border-radius:50%;font-size:0;color:transparent;background:#e5484d;border:2px solid #fff;box-shadow:0 1px 3px rgba(229,72,77,.45)}
+.alga-admin .tabbar button.on .tb-badge{border-color:#1a8fb8}
+.alga-admin .tabbar .tb-badge.show::after{inset:-2px;border-radius:50%}
+.alga-admin .tabbar button.on .tb-badge{display:none !important}
 </style>
 </body>
 </html>
