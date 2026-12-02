@@ -267,12 +267,12 @@ body{min-height:100vh;}
         <label for="adminEmail">Email</label>
         <div class="field">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#aab8bd" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="#aab8bd" stroke-width="1.8" stroke-linecap="round"/></svg>
-          <input type="email" id="adminEmail" autocomplete="username" placeholder="you@example.com">
+          <input type="email" id="adminEmail" autocomplete="username" placeholder="you@example.com" enterkeyhint="next" autocapitalize="off" spellcheck="false"><button type="button" class="field-clear" tabindex="-1" aria-label="Стереть" data-for="adminEmail"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <label for="adminPass">Пароль</label>
         <div class="field">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2.5" stroke="#aab8bd" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="#aab8bd" stroke-width="1.8"/></svg>
-          <input type="password" id="adminPass" autocomplete="current-password" placeholder="Пароль">
+          <input type="password" id="adminPass" autocomplete="current-password" placeholder="Пароль" enterkeyhint="go"><button type="button" class="field-clear" tabindex="-1" aria-label="Стереть" data-for="adminPass"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         </div>
         <button class="btn" id="loginBtn">Войти
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -290,8 +290,8 @@ body{min-height:100vh;}
     <div id="vList">
     <div class="search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#aab8bd" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="#aab8bd" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input type="text" id="searchInput" placeholder="Имя, телефон или услуга">
-      <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск">&times;</button>
+      <input type="search" id="searchInput" placeholder="Имя, телефон или услуга" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="seg" id="seg" role="tablist" aria-label="Статус заявок"></div>
     <div class="tchips" id="tchips"></div>
@@ -1017,7 +1017,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202165329';
+const ALGA_BUILD = '20261202165610';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1059,6 +1059,34 @@ function fitHello() {
 }
 window.addEventListener('resize', fitHello);
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHello);
+/* ── поля ввода: крестик «стереть» и скрытие клавиатуры ── */
+document.querySelectorAll('.field-clear').forEach((btn) => {
+  const inp = $(btn.dataset.for);
+  const sync = () => btn.classList.toggle('show', inp.value.length > 0);
+  inp.addEventListener('input', sync); inp.addEventListener('change', sync); setTimeout(sync, 600); // автозаполнение
+  btn.addEventListener('pointerdown', (e) => e.preventDefault()); // не забираем фокус — клавиатура не дёргается
+  btn.addEventListener('click', () => { inp.value = ''; sync(); inp.focus(); $('loginErr').textContent = ''; });
+});
+$('adminEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('adminPass').focus(); } });
+$('searchClear').addEventListener('pointerdown', (e) => e.preventDefault());
+$('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
+(function () {
+  const typing = () => { const a = document.activeElement; return a && a.tagName === 'INPUT' ? a : null; };
+  let y0 = null, x0 = null;
+  document.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
+  /* свайп по экрану (вверх или вниз) — клавиатура прячется */
+  document.addEventListener('touchmove', (e) => {
+    const a = typing(); if (!a || y0 === null) return;
+    if (Math.abs(e.touches[0].clientY - y0) > 12 && Math.abs(e.touches[0].clientY - y0) > Math.abs(e.touches[0].clientX - x0)) { a.blur(); y0 = null; }
+  }, { passive: true });
+  /* касание мимо поля — тоже прячет */
+  document.addEventListener('touchend', (e) => {
+    const a = typing(); if (!a) return;
+    const t = e.target; if (t.closest && t.closest('input, .field, .search, button, a')) return;
+    a.blur();
+  }, { passive: true });
+})();
+
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false, busy = false;
@@ -1291,6 +1319,17 @@ html,body{background:var(--bg)}
 /* пульсирующая точка «Новых» — в правом верхнем уголке блока */
 .alga-admin .seg button.hot b{position:static}
 .alga-admin .seg button.hot b::after{top:8px;right:9px;width:8px;height:8px}
+
+/* крестик «стереть» в полях */
+.alga-admin .field{position:relative}
+.alga-admin .field-clear,.alga-admin .search-clear{flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  background:#c9d5d9;color:#fff;display:none;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;transition:background .15s,transform .15s}
+.alga-admin .field-clear.show,.alga-admin .search-clear.show{display:flex}
+.alga-admin .field-clear:active,.alga-admin .search-clear:active{transform:scale(.85);background:#9fb1b7}
+.alga-admin .field-clear::before,.alga-admin .search-clear::before{content:"";position:absolute;width:44px;height:44px}
+.alga-admin .search-clear{position:relative;margin-right:6px}
+.alga-admin .search input::-webkit-search-cancel-button,.alga-admin .search input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.alga-admin .search input{-webkit-appearance:none;appearance:none}
 </style>
 </body>
 </html>
