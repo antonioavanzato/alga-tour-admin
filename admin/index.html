@@ -296,7 +296,7 @@ body{min-height:100vh;}
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M5 12h14m-6-6 6 6-6 6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div class="login-err" id="loginErr"></div>
-        <div class="login-foot">🔒 Данные хранятся в РФ · Yandex Cloud</div>
+        <div class="login-foot"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1px;margin-right:4px"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Данные хранятся в РФ · Yandex Cloud</div>
       </div>
     </div>
   </div>
@@ -318,6 +318,7 @@ body{min-height:100vh;}
         </button>
       </div>
     </div>
+    <div id="vList">
     <div class="search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#aab8bd" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="#aab8bd" stroke-width="1.8" stroke-linecap="round"/></svg>
       <input type="text" id="searchInput" placeholder="Имя, телефон или услуга">
@@ -328,6 +329,14 @@ body{min-height:100vh;}
     <div class="list-head" id="listHead"></div>
     <div class="list" id="list"></div>
     <div class="empty hidden" id="empty">Заявок не найдено</div>
+    </div>
+    <div id="vCal" class="hidden"></div>
+    <div id="vStats" class="hidden"></div>
+    <nav class="tabbar" id="tabbar">
+      <button type="button" class="on" data-v="vList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>Заявки<i class="tb-badge" id="tbBadge"></i></button>
+      <button type="button" data-v="vCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календарь</button>
+      <button type="button" data-v="vStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Статистика</button>
+    </nav>
   </div>
 </div>
 
@@ -374,6 +383,68 @@ body{min-height:100vh;}
 @media (min-width:760px){.alga-admin .list{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 @media (prefers-color-scheme:dark){.alga-admin .when{color:var(--aqua-soft)}.alga-admin .seg button.on[data-st="new"] b{color:#f3c27a}}
 
+/* ── нижнее меню ── */
+.alga-admin #panel{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+.alga-admin .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);
+  padding:7px max(16px,env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 8px) max(16px,env(safe-area-inset-left));box-shadow:0 -10px 30px -20px rgba(14,95,118,.35)}
+.alga-admin .tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:11.5px;font-weight:700;color:var(--faint);background:none;border:0;padding:4px 0;cursor:pointer;-webkit-tap-highlight-color:transparent;max-width:160px;margin:0 auto;width:100%}
+.alga-admin .tabbar svg{width:23px;height:23px}
+.alga-admin .tabbar button.on{color:var(--teal)}
+.alga-admin .tb-badge{position:absolute;top:0;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--err);color:#fff;font-style:normal;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--card)}
+.alga-admin .tb-badge.show{display:flex}
+@media (prefers-color-scheme:dark){.alga-admin .tabbar button.on{color:var(--aqua-soft)}}
+.alga-admin .mc{display:inline-flex;align-items:center;gap:5px}
+.alga-admin .mc svg,.alga-modal .mc svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;color:var(--teal)}
+.alga-modal .mc{display:inline-flex;align-items:center;gap:6px}
+.alga-modal .mc svg{width:15px;height:15px}
+@media (prefers-color-scheme:dark){.alga-admin .mc svg,.alga-modal .mc svg{color:var(--aqua-soft)}}
+.alga-modal .d-notes{display:flex;gap:10px;align-items:flex-start}
+.alga-modal .d-notes svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ── календарь ── */
+.alga-admin .cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.alga-admin .cal-top h2{font-family:var(--head);font-size:26px;font-weight:600;margin:0}
+.alga-admin .cal-top h2 span{color:var(--faint);font-weight:500}
+.alga-admin .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:10px 8px;box-shadow:var(--shadow)}
+.alga-admin .wd{text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:2px 0 6px}
+.alga-admin .cd{aspect-ratio:1/1.08;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding-top:6px;border-radius:12px;background:none;border:0;font:inherit;color:var(--ink);cursor:pointer;position:relative;-webkit-tap-highlight-color:transparent}
+.alga-admin .cd.out{cursor:default}
+.alga-admin .cd .n{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.alga-admin .cd:not(.has) .n{color:var(--muted);font-weight:500}
+.alga-admin .cd.today .n{border:1.5px solid var(--aqua);color:var(--teal);font-weight:800}
+.alga-admin .cd.sel{background:var(--aqua-pale)}
+.alga-admin .cd.sel .n{background:var(--teal);color:#fff;border-color:var(--teal)}
+.alga-admin .cd .dots{display:flex;gap:2px;height:6px}
+.alga-admin .cd .dots i{width:6px;height:6px;border-radius:50%}
+.alga-admin .cd .more{font-size:9.5px;font-weight:800;color:var(--faint);line-height:1}
+.alga-admin .cal-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 4px 18px;font-size:12px;color:var(--muted)}
+.alga-admin .cal-legend span{display:inline-flex;align-items:center;gap:6px}
+.alga-admin .cal-legend i{width:8px;height:8px;border-radius:50%}
+
+/* ── статистика ── */
+.alga-admin .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.alga-admin .kpi{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:4px}
+.alga-admin .kpi span{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.alga-admin .kpi b{font-family:var(--head);font-size:34px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.alga-admin .kpi b small{font-size:18px;color:var(--muted);margin-left:2px}
+.alga-admin .kpi em{font-style:normal;font-size:12px;color:var(--faint)}
+.alga-admin .panel-box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px;display:flex;flex-direction:column;gap:10px}
+.alga-admin .panel-box h3{font-family:var(--head);font-size:18px;font-weight:600;margin:0 0 2px}
+.alga-admin .days{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;height:130px;align-items:end}
+.alga-admin .day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.alga-admin .day i{width:100%;max-width:18px;border-radius:5px 5px 2px 2px;background:var(--aqua);opacity:.55;display:block}
+.alga-admin .day.now i{opacity:1;background:var(--teal)}
+.alga-admin .day .v{font-size:10.5px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums;min-height:13px}
+.alga-admin .day .d{font-size:10px;color:var(--faint);font-variant-numeric:tabular-nums}
+.alga-admin .day.now .d{color:var(--teal);font-weight:800}
+.alga-admin .hb{display:grid;grid-template-columns:110px 1fr 30px;gap:10px;align-items:center;font-size:13px}
+.alga-admin .hb span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted);font-weight:600}
+.alga-admin .hb .tr{height:10px;border-radius:5px;background:var(--subtle);overflow:hidden}
+.alga-admin .hb .tr i{display:block;height:100%;border-radius:5px;background:var(--teal)}
+.alga-admin .hb b{text-align:right;font-variant-numeric:tabular-nums}
+.alga-admin .faint-t{color:var(--faint);font-size:13px}
+@media (min-width:760px){.alga-admin .kpis{grid-template-columns:repeat(4,1fr)}}
+
 /* заявка на весь экран */
 .alga-modal-overlay{align-items:stretch !important;justify-content:flex-end !important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .alga-modal{max-width:520px !important;max-height:none !important;height:100%;border-radius:0 !important;border:0 !important;border-left:1px solid var(--line) !important;
@@ -406,7 +477,7 @@ body{min-height:100vh;}
   .alga-modal .st-new{color:#f3c27a;background:rgba(224,160,58,.16)}.alga-modal .st-progress{color:var(--aqua-soft)}
   .alga-modal .st-done{color:#7fdcae;background:rgba(43,182,115,.15)}.alga-modal .st-cancel{color:#f39b92;background:rgba(239,122,112,.15)}}
 
-.alga-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:10000;
+.alga-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:10000;
   display:flex;align-items:center;justify-content:space-between;gap:14px;width:max-content;max-width:min(92vw,440px);background:#103943;color:#eaf6fa;border-radius:16px;padding:12px 14px 12px 16px;font-family:var(--body);font-size:14px;font-weight:600;box-shadow:0 16px 40px -12px rgba(0,0,0,.4);transition:transform .25s,opacity .25s}
 .alga-toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .alga-toast button{font:inherit;font-weight:800;color:#7fe3d0;background:none;border:0;padding:4px 2px;cursor:pointer;white-space:nowrap}
@@ -611,15 +682,23 @@ function splitNotes(notes) {
   const rest = String(notes || '').replace(/(^|\n)\s*Telegram:\s*@([A-Za-z0-9_]{3,32})\s*(?=\n|$)/, (m, p, u) => { tg = u; return p; }).trim();
   return { tg, notes: rest };
 }
+const IC = {
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  ppl:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>',
+  door:'<svg viewBox="0 0 24 24"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h11A1.5 1.5 0 0 1 19 4.5V21M3 21h18"/><circle cx="15" cy="12.5" r="1" fill="currentColor"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  car:'<svg viewBox="0 0 24 24"><path d="M3 13l2-5.5A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.5L21 13v5h-2.5M3 13v5h2.5M3 13h18M8.5 18h7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+  note:'<svg viewBox="0 0 24 24"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5M8.5 13h7M8.5 16.5h5"/></svg>',
+};
 function chips(b, full) {
   const t = b.service_type || 'excursion', out = [];
   const n = nights(b);
-  if (b.date1) out.push('📅 ' + (b.date2 ? (full ? fmtFull(b.date1) + ' – ' + fmtFull(b.date2) : fmtD(b.date1) + '–' + fmtD(b.date2)) : (full ? fmtFull(b.date1) : fmtD(b.date1))) + (n ? ' · ' + n + ' ' + (t === 'author' ? plural(n, 'ночь', 'ночи', 'ночей') : plural(n, 'ночь', 'ночи', 'ночей')) : ''));
-  if (t === 'hotel') { if (b.guests) out.push('👥 ' + b.guests); if (b.people) out.push('🚪 ' + b.people + ' ' + plural(+b.people || 0, 'номер', 'номера', 'номеров')); }
-  else if (b.people) out.push('👥 ' + b.people);
-  if (b.island && full) out.push('⛴ ' + b.island);
-  if (b.transfer) out.push('🚤 трансфер');
-  return out.map((x) => `<span class="mc">${esc(x)}</span>`).join('');
+  if (b.date1) out.push([IC.cal, (b.date2 ? (full ? fmtFull(b.date1) + ' – ' + fmtFull(b.date2) : fmtD(b.date1) + '–' + fmtD(b.date2)) : (full ? fmtFull(b.date1) : fmtD(b.date1))) + (n ? ' · ' + n + ' ' + plural(n, 'ночь', 'ночи', 'ночей') : '')]);
+  if (t === 'hotel') { if (b.guests) out.push([IC.ppl, b.guests]); if (b.people) out.push([IC.door, b.people + ' ' + plural(+b.people || 0, 'номер', 'номера', 'номеров')]); }
+  else if (b.people) out.push([IC.ppl, b.people]);
+  if (b.island && full) out.push([IC.pin, b.island]);
+  if (b.transfer) out.push([IC.car, 'трансфер']);
+  return out.map(([i, x]) => `<span class="mc">${i}${esc(x)}</span>`).join('');
 }
 function sortRows(rows, st) {
   if (st === 'new') return rows.sort((a, b) => (b.created_ts || 0) - (a.created_ts || 0));
@@ -632,6 +711,9 @@ function sortRows(rows, st) {
 
 function render() {
   const live = allBookings.filter((b) => !pendingDel.has(b.id));
+  const nNew = live.filter((b) => (b.status || 'new') === 'new').length;
+  $('tbBadge').textContent = nNew || ''; $('tbBadge').classList.toggle('show', nNew > 0);
+  renderCal(live); renderStats(live);
   const term = $('searchInput').value.trim().toLowerCase();
   const typed = live.filter((b) => !curType || (b.service_type || 'excursion') === curType);
   const cnt = (s) => typed.filter((b) => (b.status || 'new') === s).length;
@@ -656,7 +738,7 @@ function render() {
   $('empty').classList.add('hidden');
   if (!rows.length) {
     const msg = term ? ['Ничего не нашлось', 'Попробуйте имя, часть телефона или название услуги'] :
-      curSt === 'new' ? ['Новых заявок нет', 'Все разобраны. Отличная работа ✨'] : ['Здесь пока пусто', 'Заявки появятся, когда вы смените им статус'];
+      curSt === 'new' ? ['Новых заявок нет', 'Все разобраны, отличная работа'] : ['Здесь пока пусто', 'Заявки появятся, когда вы смените им статус'];
     $('list').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M3 14c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/></svg><b>${msg[0]}</b>${msg[1]}</div>`;
     return;
   }
@@ -742,7 +824,7 @@ function openModal(id) {
         <a class="d-act" href="tel:+${digits}">${ic.call}Звонок</a>
         <button type="button" class="d-act" id="copyPhone">${ic.copy}<span>Копировать</span></button>
       </div>
-      ${notes ? `<div class="m-notes">📝 ${esc(notes)}</div>` : ''}
+      ${notes ? `<div class="m-notes d-notes">${IC.note}<span>${esc(notes)}</span></div>` : ''}
       <div class="m-rows">${rows.join('')}</div>
       <div class="d-lbl">Статус</div>
       <div class="d-st" id="dSt">${Object.keys(STATUS).map((k) => `<button type="button" class="${STATUS[k].cls}${k === st ? ' cur' : ''}" data-st="${k}">${STATUS[k].label}</button>`).join('')}</div>
@@ -785,6 +867,88 @@ function openModal(id) {
     pendingDel.set(id, timer); render();
     toast('Заявка удалена', 'Вернуть', () => { clearTimeout(pendingDel.get(id)); pendingDel.delete(id); render(); }, 6000);
   });
+}
+
+/* ── нижнее меню: Заявки / Календарь / Статистика ── */
+let curView = 'vList';
+try { curView = sessionStorage.getItem('alga_view') || 'vList'; } catch (e) {}
+function showView(v) {
+  curView = v; try { sessionStorage.setItem('alga_view', v); } catch (e) {}
+  ['vList', 'vCal', 'vStats'].forEach((id) => $(id).classList.toggle('hidden', id !== v));
+  [...$('tabbar').children].forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  window.scrollTo(0, 0);
+}
+$('tabbar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showView(b.dataset.v); });
+showView(curView);
+
+/* ── календарь по датам поездок ── */
+const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const MONTHS_G = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const WD = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+let calY = new Date().getFullYear(), calM = new Date().getMonth(), calSel = todayTs();
+function dayBookings(live, ts) {
+  return live.filter((b) => {
+    if ((b.status || 'new') === 'cancel') return false;
+    const a = isoDay(b.date1); if (a === null) return false;
+    const z = isoDay(b.date2); const end = z !== null && z > a ? z : a;
+    return ts >= a && ts <= end;
+  });
+}
+function renderCal(live) {
+  const first = new Date(calY, calM, 1), startDow = (first.getDay() + 6) % 7, dim = new Date(calY, calM + 1, 0).getDate();
+  const today = todayTs();
+  let cells = '';
+  for (let i = 0; i < startDow; i++) cells += '<span class="cd out"></span>';
+  for (let d = 1; d <= dim; d++) {
+    const ts = new Date(calY, calM, d).getTime(), list = dayBookings(live, ts);
+    const dots = list.slice(0, 4).map((b) => `<i style="background:${TYPE_COLOR[b.service_type] || '#2bbdee'}"></i>`).join('');
+    cells += `<button type="button" class="cd${ts === today ? ' today' : ''}${ts === calSel ? ' sel' : ''}${list.length ? ' has' : ''}" data-ts="${ts}"><span class="n">${d}</span><span class="dots">${dots}</span>${list.length > 4 ? `<span class="more">+${list.length - 4}</span>` : ''}</button>`;
+  }
+  const sel = new Date(calSel), selList = sortRows(dayBookings(live, calSel), 'progress');
+  const selTitle = calSel === today ? 'Сегодня' : calSel === today + 864e5 ? 'Завтра' : WD[sel.getDay()][0].toUpperCase() + WD[sel.getDay()].slice(1);
+  $('vCal').innerHTML = `
+    <div class="cal-top"><button type="button" class="icon-btn" data-nav="-1" aria-label="Предыдущий месяц"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <h2>${MONTHS[calM]} <span>${calY}</span></h2>
+      <button type="button" class="icon-btn" data-nav="1" aria-label="Следующий месяц"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+    <div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((w) => `<span class="wd">${w}</span>`).join('')}${cells}</div>
+    <div class="cal-legend">${TYPE_CHIP.slice(1).map(([k, l]) => `<span><i style="background:${TYPE_COLOR[k]}"></i>${l}</span>`).join('')}</div>
+    <div class="list-head">${selTitle}, ${sel.getDate()} ${MONTHS_G[sel.getMonth()]}${selList.length ? ' · ' + selList.length + ' ' + plural(selList.length, 'заявка', 'заявки', 'заявок') : ''}</div>
+    <div class="list">${selList.length ? selList.map((b, i) => row(b, i, true)).join('') : '<div class="empty-state" style="grid-column:1/-1;padding:28px 20px">В этот день поездок нет</div>'}</div>`;
+}
+$('vCal').addEventListener('click', (e) => {
+  const nav = e.target.closest('[data-nav]'), cd = e.target.closest('.cd[data-ts]'), r = e.target.closest('.row');
+  if (nav) { calM += +nav.dataset.nav; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } render(); }
+  else if (cd) { calSel = +cd.dataset.ts; render(); }
+  else if (r) openModal(r.dataset.id);
+});
+
+/* ── статистика ── */
+function renderStats(live) {
+  const cnt = (f) => live.filter(f).length;
+  const total = live.length, done = cnt((b) => b.status === 'done'), cancel = cnt((b) => b.status === 'cancel');
+  const closed = done + cancel, conv = closed ? Math.round(done / closed * 100) : 0;
+  const now = Date.now(), m30 = cnt((b) => b.created_ts && now - b.created_ts < 30 * 864e5);
+  const today = todayTs(), week = cnt((b) => { const t = isoDay(b.date1); return (b.status || 'new') !== 'cancel' && t !== null && t >= today && t < today + 7 * 864e5; });
+  // заявки по дням за 14 дней
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const s = today - i * 864e5; days.push([s, cnt((b) => b.created_ts >= s && b.created_ts < s + 864e5)]); }
+  const dmax = Math.max(1, ...days.map((d) => d[1]));
+  const by = {}; live.forEach((b) => { const t = b.service_type || 'excursion'; by[t] = (by[t] || 0) + 1; });
+  const tmax = Math.max(1, ...Object.values(by));
+  const isl = {}; live.forEach((b) => { if (b.island) isl[b.island] = (isl[b.island] || 0) + 1; });
+  const islTop = Object.entries(isl).sort((a, b) => b[1] - a[1]).slice(0, 5), imax = Math.max(1, ...islTop.map((x) => x[1]));
+  $('vStats').innerHTML = `
+    <div class="kpis">
+      <div class="kpi"><span>Всего заявок</span><b>${total}</b></div>
+      <div class="kpi"><span>За 30 дней</span><b>${m30}</b></div>
+      <div class="kpi"><span>Подтверждено</span><b>${conv}<small>%</small></b><em>${done} из ${closed} закрытых</em></div>
+      <div class="kpi"><span>Поездок на неделе</span><b>${week}</b></div>
+    </div>
+    <div class="panel-box"><h3>Заявки за 14 дней</h3>
+      <div class="days">${days.map(([s, n]) => { const d = new Date(s); return `<div class="day${s === today ? ' now' : ''}" title="${d.getDate()} ${MONTHS_G[d.getMonth()]}: ${n}"><span class="v">${n || ''}</span><i style="height:${Math.max(n ? 8 : 2, n / dmax * 100)}%"></i><span class="d">${d.getDate()}</span></div>`; }).join('')}</div></div>
+    <div class="panel-box"><h3>По услугам</h3>
+      ${TYPE_CHIP.slice(1).filter(([k]) => by[k]).sort((a, b) => by[b[0]] - by[a[0]]).map(([k, l]) => `<div class="hb"><span>${l}</span><span class="tr"><i style="width:${by[k] / tmax * 100}%;background:${TYPE_COLOR[k]}"></i></span><b>${by[k]}</b></div>`).join('') || '<div class="faint-t">Пока нет данных</div>'}</div>
+    ${islTop.length ? `<div class="panel-box"><h3>Острова выезда</h3>${islTop.map(([k, n]) => `<div class="hb"><span>${esc(k)}</span><span class="tr"><i style="width:${n / imax * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>` : ''}`;
 }
 
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
