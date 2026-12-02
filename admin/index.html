@@ -764,6 +764,7 @@ function render() {
   bd.textContent = nNew > 99 ? '99+' : (nNew || ''); bd.setAttribute('aria-label', nNew ? 'Новых заявок: ' + nNew : ''); bd.classList.toggle('show', nNew > 0);
   if (nNew > (window._prevNew ?? nNew)) { bd.classList.remove('bump'); void bd.offsetWidth; bd.classList.add('bump'); }
   window._prevNew = nNew;
+  setIconBadge(nNew);
   renderCal(live); renderStats(live);
   const term = $('searchInput').value.trim().toLowerCase();
   const typed = live.filter((b) => !curType || (b.service_type || 'excursion') === curType);
@@ -1018,7 +1019,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202172753';
+const ALGA_BUILD = '20261202172938';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1091,6 +1092,15 @@ $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e
 /* число сегодняшнего дня в иконке календаря; обновляется после полуночи */
 function setCalDay() { const t = $('calDay'); if (t) t.textContent = new Date().getDate(); }
 setCalDay(); setInterval(setCalDay, 60000); document.addEventListener('visibilitychange', setCalDay);
+/* цифра новых заявок на иконке приложения (iOS 16.4+, нужны разрешённые уведомления) */
+let _lastIconBadge = null;
+function setIconBadge(n) {
+  if (n === _lastIconBadge) return; _lastIconBadge = n;
+  try {
+    if ('setAppBadge' in navigator) { (n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {}); }
+    if ('caches' in window) caches.open('alga-badge').then((c) => c.put('n', new Response(String(n)))).catch(() => {});
+  } catch (e) {}
+}
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false, busy = false;

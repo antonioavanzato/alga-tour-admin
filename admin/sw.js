@@ -1,3 +1,4 @@
+// версия: обновлено для бейджа на иконке
 self.addEventListener('push', (event) => {
   let data = {};
   try { data = event.data.json(); } catch (e) {}
@@ -9,6 +10,15 @@ self.addEventListener('push', (event) => {
     });
     const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     clients.forEach((c) => c.postMessage({ type: 'alga-push' }));
+    // цифра на иконке: последнее известное число новых + 1 (точное число поставит админка при открытии)
+    try {
+      if (self.navigator.setAppBadge) {
+        const c = await caches.open('alga-badge');
+        const r = await c.match('n'); const n = (r ? parseInt(await r.text(), 10) || 0 : 0) + 1;
+        await c.put('n', new Response(String(n)));
+        await self.navigator.setAppBadge(n);
+      }
+    } catch (e) {}
   })());
 });
 self.addEventListener('notificationclick', (event) => {
