@@ -333,9 +333,9 @@ body{min-height:100vh;}
     <div id="vCal" class="hidden"></div>
     <div id="vStats" class="hidden"></div>
     <nav class="tabbar" id="tabbar">
-      <button type="button" class="on" data-v="vList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg>Заявки<i class="tb-badge" id="tbBadge"></i></button>
-      <button type="button" data-v="vCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Календарь</button>
-      <button type="button" data-v="vStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Статистика</button>
+      <button type="button" class="on" data-v="vList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span class="tb-l">Заявки</span><i class="tb-badge" id="tbBadge"></i></button>
+      <button type="button" data-v="vCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tb-l">Календарь</span></button>
+      <button type="button" data-v="vStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="tb-l">Статистика</span></button>
     </nav>
   </div>
 </div>
@@ -418,6 +418,25 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.alga-admin *::-webkit-scrollbar
 @media (prefers-color-scheme:dark){.alga-admin .mc svg,.alga-modal .mc svg{color:var(--aqua-soft)}}
 .alga-modal .d-notes{display:flex;gap:10px;align-items:flex-start}
 .alga-modal .d-notes svg{width:18px;height:18px;flex:none;margin-top:1px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* нижнее меню — плавающая пилюля */
+.alga-admin #panel{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+.alga-admin .tabbar{left:50%;right:auto;bottom:calc(env(safe-area-inset-bottom) + 14px);transform:translateX(-50%);width:min(calc(100% - 32px),360px);
+  padding:6px;gap:4px;border:1px solid var(--line);border-radius:999px;background:var(--card);
+  box-shadow:0 2px 6px rgba(14,95,118,.08),0 18px 40px -14px rgba(14,95,118,.45)}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+  .alga-admin .tabbar{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4)}}
+.alga-admin .tabbar button{flex-direction:row;justify-content:center;gap:7px;height:46px;padding:0 10px;border-radius:999px;font-size:13px;max-width:none;transition:background .25s,color .25s}
+.alga-admin .tabbar svg{width:20px;height:20px;flex:none}
+.alga-admin .tabbar button:not(.on) .tb-l{display:none}
+.alga-admin .tabbar button.on{background:var(--teal);color:#fff}
+.alga-admin .tabbar{grid-template-columns:auto auto auto;justify-content:space-between}
+.alga-admin .tabbar button{min-width:58px}
+.alga-admin .tb-badge{top:3px;left:auto;right:8px;border-color:var(--card)}
+.alga-admin .tabbar button.on .tb-badge{position:static;border:0;background:#fff;color:var(--teal);margin-left:2px}
+@media (prefers-color-scheme:dark){.alga-admin .tabbar button.on{background:var(--aqua);color:#0d1a1f}.alga-admin .tabbar button.on .tb-badge{background:#0d1a1f;color:var(--aqua)}
+  .alga-admin .tabbar{box-shadow:0 18px 40px -12px rgba(0,0,0,.7)}}
+.alga-toast{bottom:calc(env(safe-area-inset-bottom) + 84px)}
 
 /* ── календарь ── */
 .alga-admin .cal-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
@@ -987,7 +1006,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202163100';
+const ALGA_BUILD = '20261202163130';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
