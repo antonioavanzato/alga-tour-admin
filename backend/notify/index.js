@@ -72,30 +72,28 @@ async function tgSend(text) {
 
 function tgMessage(b) {
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const src = /Источник:\s*мини-приложение/i.test(b.notes || '') || /Telegram:\s*@/i.test(b.notes || '') ? 'Telegram' : 'Сайт';
+  const notes = String(b.notes || '').replace(/(^|\n)\s*Источник:\s*мини-приложение\s*(?=\n|$)/i, '$1').trim();
   const L = [];
-  L.push('<b>Новая заявка ALGA</b>');
-  L.push(`<b>${esc(TYPE_LABEL[b.service_type] || b.service_type)}</b>`);
+  L.push('<b>НОВАЯ ЗАЯВКА · ALGA</b>');
+  L.push(`<i>${esc(TYPE_LABEL[b.service_type] || b.service_type)}  ·  ${src}</i>`);
   L.push('');
   L.push(`<b>${esc(b.fio) || '—'}</b>`);
-  if (b.service) L.push(`Услуга: ${esc(b.service)}`);
+  if (b.service) L.push(`→ ${esc(b.service)}`);
+  const who = [];
   if (b.service_type === 'hotel') {
-    if (b.date1) L.push(`Заезд: ${fmtDate(b.date1)}`);
-    if (b.date2) L.push(`Выезд: ${fmtDate(b.date2)}`);
-    if (b.people) L.push(`Номеров: ${esc(b.people)}`);
-    if (b.guests) L.push(`Гостей: ${esc(b.guests)}`);
-  } else if (b.service_type === 'author') {
-    if (b.date1) L.push(`Начало: ${fmtDate(b.date1)}`);
-    if (b.date2) L.push(`Окончание: ${fmtDate(b.date2)}`);
-    if (b.people) L.push(`Человек: ${esc(b.people)}`);
-  } else {
-    if (b.date1) L.push(`Дата: ${fmtDate(b.date1)}`);
-    if (b.people) L.push(`Человек: ${esc(b.people)}`);
-  }
-  if (b.island) L.push(`Выезд с острова: ${esc(b.island)}`);
-  if (b.transfer) L.push('Приватный трансфер: да');
-  if (b.notes) L.push(`Пожелания: ${esc(b.notes)}`);
+    if (b.guests) who.push(`${esc(b.guests)} гост.`);
+    if (b.people) who.push(`${esc(b.people)} ном.`);
+  } else if (b.people) who.push(`${esc(b.people)} чел.`);
+  const when = b.date2 ? `${fmtDate(b.date1)} – ${fmtDate(b.date2)}` : fmtDate(b.date1);
+  if (when || who.length) L.push(`◷ ${[when, ...who].filter(Boolean).join('  ·  ')}`);
+  const where = [];
+  if (b.island) where.push(esc(b.island));
+  if (b.transfer) where.push('трансфер');
+  if (where.length) L.push(`⌖ ${where.join('  ·  ')}`);
+  if (notes) { L.push(''); L.push(`<blockquote>${esc(notes)}</blockquote>`); }
   L.push('');
-  L.push(`Получена: ${esc(b.received)}`);
+  L.push(`<i>Получена ${esc(b.received)}</i>`);
   return L.join('\n');
 }
 
