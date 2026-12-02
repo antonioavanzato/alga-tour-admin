@@ -1017,7 +1017,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202170028';
+const ALGA_BUILD = '20261202170303';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1334,9 +1334,8 @@ html,body{background:var(--bg)}
 /* бейдж в меню — просто точка у иконки, цифра видна в блоке «Новые» */
 .alga-admin .tabbar .tb-badge,.alga-admin .tabbar button.on .tb-badge{top:9px;left:calc(50% + 6px);right:auto;min-width:0;width:10px;height:10px;padding:0;
   border-radius:50%;font-size:0;color:transparent;background:#e5484d;border:2px solid #fff;box-shadow:0 1px 3px rgba(229,72,77,.45)}
-.alga-admin .tabbar button.on .tb-badge{border-color:#1a8fb8}
 .alga-admin .tabbar .tb-badge.show::after{inset:-2px;border-radius:50%}
-.alga-admin .tabbar button.on .tb-badge{display:none !important}
+.alga-admin .tabbar button.on .tb-badge{border-color:#fff;box-shadow:0 0 0 1px rgba(14,95,118,.25),0 1px 4px rgba(229,72,77,.6)}
 </style>
 </body>
 </html>
