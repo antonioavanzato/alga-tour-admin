@@ -5,8 +5,16 @@
  * ───────────────────────────────────────────
  * Запускается по таймеру (раз в минуту). Находит заявки, по которым
  * уведомления ещё не отправлены (notified != true), и шлёт Telegram + Web Push
- * с жёсткими таймаутами и повторами. Так нестабильность исходящих запросов из
- * Yandex Cloud не теряет уведомления и не влияет на форму.
+ * с жёсткими таймаутами и повторами.
+ *
+ * Принцип: заявка сохранена → ОДИН push в PWA админки. Без повторов.
+ *  • push_done ставится до отправки — лучше пропустить, чем задублировать;
+ *  • Telegram выключен (TELEGRAM_ENABLED != '1'): из Yandex Cloud до него не
+ *    достучаться. Если включить — одна попытка, без повторов по минутам.
+ *  • Телефон клиента в уведомления не попадает (152-ФЗ: push идёт через
+ *    зарубежные серверы Apple/Google, Telegram — тоже за рубежом).
+ * Перед обработкой заявка «захватывается» условной записью lock_until, чтобы два
+ * одновременных запуска таймера не отправили одно и то же дважды.
  */
 
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
@@ -18,8 +26,10 @@ const {
   YDB_DOCUMENT_ENDPOINT, YC_ACCESS_KEY_ID, YC_SECRET_ACCESS_KEY,
   BOT_TOKEN, CHAT_IDS, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT,
   BOOKINGS_TABLE = 'alga_bookings', SUBS_TABLE = 'alga_push_subs',
-  MAX_ATTEMPTS = '10',
+  TELEGRAM_ENABLED = '0',
 } = process.env;
+
+const LOCK_MS = 90 * 1000; // дольше таймаута функции (60 с)
 
 const ddb = DynamoDBDocumentClient.from(
   new DynamoDBClient({
@@ -48,7 +58,7 @@ function tgSendOne(chat_id, text) {
       hostname: 'api.telegram.org', path: `/bot${BOT_TOKEN}/sendMessage`, method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(payload) },
     }, (res) => { let d = ''; res.on('data', (c) => { d += c; }); res.on('end', () => { if (res.statusCode !== 200) console.error('tg http', res.statusCode, d.slice(0, 200)); resolve(res.statusCode === 200); }); });
-    req.setTimeout(8000, () => { console.error('tg timeout'); req.destroy(); });
+    req.setTimeout(8000, () => { console.error('tg timeout'); req.destroy(); resolve(false); });
     req.on('error', (e) => { console.error('tg error', e.message); resolve(false); });
     req.write(payload); req.end();
   });
@@ -67,7 +77,6 @@ function tgMessage(b) {
   L.push(`<b>${esc(TYPE_LABEL[b.service_type] || b.service_type)}</b>`);
   L.push('');
   L.push(`<b>${esc(b.fio) || '—'}</b>`);
-  L.push(`Телефон: ${esc(b.phone) || '—'}`);
   if (b.service) L.push(`Услуга: ${esc(b.service)}`);
   if (b.service_type === 'hotel') {
     if (b.date1) L.push(`Заезд: ${fmtDate(b.date1)}`);
@@ -98,16 +107,37 @@ async function pushAll(b) {
   catch (e) { console.error('scan subs', e.message); return; }
   const payload = JSON.stringify({
     title: 'Новая заявка ALGA',
-    body: `${b.fio || 'Без имени'} · ${TYPE_LABEL[b.service_type] || ''} · ${b.phone || ''}`,
+    body: `${b.fio || 'Без имени'} · ${TYPE_LABEL[b.service_type] || ''}`,
+    tag: `alga-${b.id}`, // одинаковый tag — устройство заменит, а не задублирует уведомление
   });
+  const log = [];
   await Promise.allSettled(subs.map(async (row) => {
-    try { await withTimeout(webpush.sendNotification(JSON.parse(row.subscription), payload), 8000); }
+    const t0 = Date.now();
+    try { const r = await withTimeout(webpush.sendNotification(JSON.parse(row.subscription), payload, { TTL: 3600, urgency: 'high' }), 8000); log.push(`${row.email || '?'}:${r.statusCode}:${Date.now() - t0}ms`); }
     catch (e) {
+      log.push(`${row.email || '?'}:ERR ${e.statusCode || ''} ${String(e.body || e.message).slice(0, 80)}:${Date.now() - t0}ms`);
       if (e.statusCode === 404 || e.statusCode === 410) {
         try { await ddb.send(new DeleteCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint } })); } catch (_) {}
       } else { console.error('push', e.statusCode || e.message); }
     }
   }));
+  try { await ddb.send(new UpdateCommand({ TableName: BOOKINGS_TABLE, Key: { id: b.id }, UpdateExpression: 'SET push_log = :l', ExpressionAttributeValues: { ':l': log.join(' | ') } })); } catch (e) { console.error('push_log', e.message); }
+}
+
+// Захватить заявку: true, если этот запуск теперь владеет ею (другой запуск её не обрабатывает)
+async function claim(b, now) {
+  try {
+    await ddb.send(new UpdateCommand({
+      TableName: BOOKINGS_TABLE, Key: { id: b.id },
+      UpdateExpression: 'SET lock_until = :l',
+      ConditionExpression: 'attribute_not_exists(lock_until) OR lock_until < :now',
+      ExpressionAttributeValues: { ':l': now + LOCK_MS, ':now': now },
+    }));
+    return true;
+  } catch (e) {
+    if (e.name !== 'ConditionalCheckFailedException') console.error('claim', b.id, e.message);
+    return false;
+  }
 }
 
 // ── handler (таймер) ────────────────────────────────────────────────
@@ -119,18 +149,33 @@ module.exports.handler = async () => {
   const pending = items.filter((b) => b.notified !== true).sort((a, b) => (a.created_ts || 0) - (b.created_ts || 0)).slice(0, 20);
   let sent = 0;
   for (const b of pending) {
-    const attempts = (b.notify_attempts || 0) + 1;
-    const tgOk = await tgSend(tgMessage(b));
-    await pushAll(b); // best-effort
-    const done = tgOk || attempts >= Number(MAX_ATTEMPTS);
+    const now = Date.now();
+    if (!(await claim(b, now))) continue;
+
+    // push — один раз: сначала фиксируем push_done, потом отправляем
+    if (b.push_done !== true) {
+      try {
+        await ddb.send(new UpdateCommand({
+          TableName: BOOKINGS_TABLE, Key: { id: b.id },
+          UpdateExpression: 'SET push_done = :t', ExpressionAttributeValues: { ':t': true },
+        }));
+        await pushAll(b);
+        sent++;
+      } catch (e) { console.error('push mark', b.id, e.message); }
+    }
+
+    // Telegram — по желанию, одна попытка, результат не влияет на повторы
+    if (TELEGRAM_ENABLED === '1' && b.tg_done !== true) {
+      try { await tgSend(tgMessage(b)); } catch (e) { console.error('tg', e.message); }
+    }
+
     try {
       await ddb.send(new UpdateCommand({
         TableName: BOOKINGS_TABLE, Key: { id: b.id },
-        UpdateExpression: 'SET notified = :n, notify_attempts = :a',
-        ExpressionAttributeValues: { ':n': done, ':a': attempts },
+        UpdateExpression: 'SET notified = :n, lock_until = :z',
+        ExpressionAttributeValues: { ':n': true, ':z': 0 },
       }));
     } catch (e) { console.error('update notified', b.id, e.message); }
-    if (tgOk) sent++;
   }
   return { statusCode: 200, body: JSON.stringify({ pending: pending.length, sent }) };
 };
