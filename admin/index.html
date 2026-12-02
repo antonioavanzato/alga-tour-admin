@@ -627,6 +627,8 @@ const TYPE_COLOR = { excursion:'#2bbdee', resort:'#14a3a0', hotel:'#8a6fd1', aut
 const TYPE_CHIP = [['', 'Все услуги'], ['excursion','Экскурсии'], ['resort','Резорты'], ['hotel','Отели'], ['author','Авторские'], ['diving','Дайвинг'], ['sport','Спорт']];
 const SEG = [['new','Новые'], ['progress','В работе'], ['done','Готово'], ['cancel','Отмена']];
 let curSt = 'new', curType = '';
+/* «Спорт» в формах нет; чип показывается, только если такие заявки есть в базе */
+const chipList = (live) => TYPE_CHIP.filter(([k]) => k !== 'sport' || live.some((b) => b.service_type === 'sport'));
 const pendingDel = new Map(); // id → таймер: заявка скрыта и удалится, если не нажать «Вернуть»
 try { curSt = sessionStorage.getItem('alga_seg') || 'new'; } catch (e) {}
 
@@ -720,7 +722,7 @@ function render() {
 
   $('seg').classList.toggle('searching', !!term);
   $('seg').innerHTML = SEG.map(([k, l]) => `<button type="button" role="tab" data-st="${k}" aria-selected="${!term && curSt === k}" class="${!term && curSt === k ? 'on' : ''}"><b>${cnt(k)}</b>${l}</button>`).join('');
-  $('tchips').innerHTML = TYPE_CHIP.map(([k, l]) => `<button type="button" class="tchip${curType === k ? ' on' : ''}" data-t="${k}">${k ? `<i style="background:${TYPE_COLOR[k]}"></i>` : ''}${l}</button>`).join('');
+  $('tchips').innerHTML = chipList(live).map(([k, l]) => `<button type="button" class="tchip${curType === k ? ' on' : ''}" data-t="${k}">${k ? `<i style="background:${TYPE_COLOR[k]}"></i>` : ''}${l}</button>`).join('');
 
   let rows;
   if (term) {
@@ -911,7 +913,7 @@ function renderCal(live) {
       <h2>${MONTHS[calM]} <span>${calY}</span></h2>
       <button type="button" class="icon-btn" data-nav="1" aria-label="Следующий месяц"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="cal">${['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((w) => `<span class="wd">${w}</span>`).join('')}${cells}</div>
-    <div class="cal-legend">${TYPE_CHIP.slice(1).map(([k, l]) => `<span><i style="background:${TYPE_COLOR[k]}"></i>${l}</span>`).join('')}</div>
+    <div class="cal-legend">${chipList(live).slice(1).map(([k, l]) => `<span><i style="background:${TYPE_COLOR[k]}"></i>${l}</span>`).join('')}</div>
     <div class="list-head">${selTitle}, ${sel.getDate()} ${MONTHS_G[sel.getMonth()]}${selList.length ? ' · ' + selList.length + ' ' + plural(selList.length, 'заявка', 'заявки', 'заявок') : ''}</div>
     <div class="list">${selList.length ? selList.map((b, i) => row(b, i, true)).join('') : '<div class="empty-state" style="grid-column:1/-1;padding:28px 20px">В этот день поездок нет</div>'}</div>`;
 }
