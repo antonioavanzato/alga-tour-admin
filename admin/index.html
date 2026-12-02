@@ -1012,7 +1012,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202164440';
+const ALGA_BUILD = '20261202164620';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1199,6 +1199,16 @@ html,body{background:var(--bg)}
   border:2px solid #fff;box-shadow:0 2px 6px -1px rgba(217,58,64,.55);transform-origin:center}
 .alga-admin .tabbar button.on .tb-badge{border-color:#e9f6fa}
 .alga-admin .tabbar .tb-badge::after{opacity:0}
+
+/* кнопки связи: светлые плитки, цвет только в значке */
+.alga-modal .d-acts{gap:8px}
+.alga-modal .d-act,.alga-modal .d-act.wa,.alga-modal .d-act.tg{height:76px;gap:7px;border-radius:18px;background:#fff;border:1px solid #e6edef;color:#33505a;font-size:12px;font-weight:700;
+  box-shadow:0 1px 2px rgba(16,48,58,.04);transition:transform .15s,box-shadow .2s}
+.alga-modal .d-act svg{width:34px;height:34px;padding:8px;border-radius:12px;box-sizing:border-box;background:#eef4f6;color:#0e5f76}
+.alga-modal .d-act.wa svg{background:#e3f7ec;color:#14a05a}
+.alga-modal .d-act.tg svg{background:#e3f2fb;color:#1f8fd0}
+.alga-modal .d-act:active{transform:scale(.95);box-shadow:none}
+@media (hover:hover){.alga-modal .d-act:hover{box-shadow:0 6px 18px -10px rgba(16,48,58,.35)}}
 </style>
 </body>
 </html>
