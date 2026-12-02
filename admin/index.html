@@ -757,7 +757,7 @@ function render() {
   const live = allBookings.filter((b) => !pendingDel.has(b.id));
   const nNew = live.filter((b) => (b.status || 'new') === 'new').length;
   const bd = $('tbBadge');
-  bd.textContent = nNew || ''; bd.classList.toggle('show', nNew > 0);
+  bd.textContent = nNew > 99 ? '99+' : (nNew || ''); bd.classList.toggle('show', nNew > 0);
   if (nNew > (window._prevNew ?? nNew)) { bd.classList.remove('bump'); void bd.offsetWidth; bd.classList.add('bump'); }
   window._prevNew = nNew;
   renderCal(live); renderStats(live);
@@ -1012,7 +1012,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202164348';
+const ALGA_BUILD = '20261202164440';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1192,6 +1192,13 @@ html,body{background:var(--bg)}
 .alga-admin .top-title .user-email::before{display:none}
 .alga-admin .set-h{font-size:21px;margin-bottom:10px}
 .alga-admin .cal-top{margin-bottom:10px}
+
+/* бейдж аккуратно в правом верхнем углу иконки */
+.alga-admin .tabbar .tb-badge,.alga-admin .tabbar button.on .tb-badge{top:5px;left:auto;right:calc(50% - 23px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;
+  font-size:10.5px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#f2555a,#d93a40);color:#fff;
+  border:2px solid #fff;box-shadow:0 2px 6px -1px rgba(217,58,64,.55);transform-origin:center}
+.alga-admin .tabbar button.on .tb-badge{border-color:#e9f6fa}
+.alga-admin .tabbar .tb-badge::after{opacity:0}
 </style>
 </body>
 </html>
