@@ -756,7 +756,10 @@ function sortRows(rows, st) {
 function render() {
   const live = allBookings.filter((b) => !pendingDel.has(b.id));
   const nNew = live.filter((b) => (b.status || 'new') === 'new').length;
-  $('tbBadge').textContent = nNew || ''; $('tbBadge').classList.toggle('show', nNew > 0);
+  const bd = $('tbBadge');
+  bd.textContent = nNew || ''; bd.classList.toggle('show', nNew > 0);
+  if (nNew > (window._prevNew ?? nNew)) { bd.classList.remove('bump'); void bd.offsetWidth; bd.classList.add('bump'); }
+  window._prevNew = nNew;
   renderCal(live); renderStats(live);
   const term = $('searchInput').value.trim().toLowerCase();
   const typed = live.filter((b) => !curType || (b.service_type || 'excursion') === curType);
@@ -924,7 +927,16 @@ function showView(v) {
   window.scrollTo(0, 0);
   if (v === 'vSet') updBell();
 }
-$('tabbar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showView(b.dataset.v); });
+$('tabbar').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  /* есть новые заявки — сразу на вкладку «Новые» */
+  if (b.dataset.v === 'vList' && (window._prevNew || 0) > 0 && (curView !== 'vList' || curSt !== 'new')) {
+    curSt = 'new'; try { sessionStorage.setItem('alga_seg', 'new'); } catch (err) {}
+    if ($('searchInput').value) { $('searchInput').value = ''; $('searchClear').classList.remove('show'); }
+    render();
+  }
+  showView(b.dataset.v);
+});
 showView(curView);
 
 /* ── календарь по датам поездок ── */
@@ -1000,7 +1012,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202163839';
+const ALGA_BUILD = '20261202164156';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1157,6 +1169,15 @@ html,body{background:var(--bg)}
 .alga-admin #syncDate .sbr{display:none}
 .alga-admin .set-sync{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px 14px;align-items:start}
 .alga-admin .set-btn.sync-btn{grid-column:1/-1;margin:2px 0 0;width:100%;justify-content:center;height:44px;color:#fff !important;border:0 !important}
+
+/* бейдж новых заявок: мягкая пульсация, пока есть новые; «подпрыгивает», когда приходит ещё одна */
+.alga-admin .tabbar .tb-badge.show{animation:algaBadgeBeat 2.4s ease-in-out infinite}
+.alga-admin .tabbar .tb-badge.show::after{content:"";position:absolute;inset:-2px;border-radius:inherit;border:2px solid #e5484d;animation:algaBadgeRing 2.4s ease-out infinite;pointer-events:none}
+.alga-admin .tabbar .tb-badge.bump{animation:algaBadgePop .6s cubic-bezier(.3,1.6,.5,1) 1,algaBadgeBeat 2.4s ease-in-out .6s infinite}
+@keyframes algaBadgeRing{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(2.1);opacity:0}}
+@keyframes algaBadgeBeat{0%,60%,100%{transform:scale(1)}10%{transform:scale(1.18)}20%{transform:scale(.96)}30%{transform:scale(1.08)}}
+@keyframes algaBadgePop{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.alga-admin .tabbar .tb-badge.show,.alga-admin .tabbar .tb-badge.bump,.alga-admin .tabbar .tb-badge.show::after{animation:none}}
 </style>
 </body>
 </html>
