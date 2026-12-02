@@ -286,19 +286,6 @@ body{min-height:100vh;}
   <div id="panel" class="hidden">
     <div class="top">
       <div class="top-title"><h1 class="hello"><span id="helloTxt">Привет</span><span id="dbDot" class="db-dot" title="Соединение с базой данных"></span></h1><span id="userEmail" class="user-email"></span></div>
-      <div class="user">
-        <span class="sync-info" id="syncInfo" title="Когда мини-приложение последний раз взяло данные с сайта"><span class="sl">Данные: </span><span id="syncDate">…</span></span>
-        <button class="icon-btn sync-btn" id="syncBtn" title="Обновить данные мини-приложения с сайта">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <button class="icon-btn" id="bellBtn" title="Уведомления о новых заявках">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-        </button>
-        <button class="logout" id="logoutBtn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M16 17l5-5-5-5M21 12H9M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span class="logout-txt">Выйти</span>
-        </button>
-      </div>
     </div>
     <div id="vList">
     <div class="search">
@@ -314,10 +301,35 @@ body{min-height:100vh;}
     </div>
     <div id="vCal" class="hidden"></div>
     <div id="vStats" class="hidden"></div>
+    <div id="vSet" class="hidden">
+      <h2 class="set-h">Настройки</h2>
+      <div class="set-card set-me"><span class="set-ava" id="setAva">К</span><span><b id="setName">—</b><small id="setMail"></small></span></div>
+
+      <div class="set-lbl">Уведомления</div>
+      <button type="button" class="set-card set-row" id="bellBtn">
+        <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+        <span class="set-tx"><b>Уведомления о заявках</b><small id="bellState">Нажмите, чтобы включить</small></span>
+        <span class="set-sw" aria-hidden="true"><i></i></span>
+      </button>
+
+      <div class="set-lbl">Мини-приложение</div>
+      <div class="set-card set-sync">
+        <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg></span>
+        <span class="set-tx"><b>Туры и даты с сайта</b><small>Обновлено: <span id="syncDate">…</span></small><small class="set-hint">Обновляются сами каждую ночь. Если на сайте поменяли даты днём, нажмите «Обновить».</small></span>
+        <button type="button" class="set-btn sync-btn" id="syncBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg><span>Обновить</span></button>
+      </div>
+
+      <button type="button" class="set-card set-row set-out" id="logoutBtn">
+        <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17l5-5-5-5M21 12H9M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/></svg></span>
+        <span class="set-tx"><b>Выйти из аккаунта</b></span>
+      </button>
+      <div class="set-ver" id="setVer"></div>
+    </div>
     <nav class="tabbar" id="tabbar">
       <button type="button" class="on" data-v="vList" aria-label="Заявки" title="Заявки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span class="tb-l">Заявки</span><i class="tb-badge" id="tbBadge"></i></button>
       <button type="button" data-v="vCal" aria-label="Календарь" title="Календарь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span class="tb-l">Календарь</span></button>
       <button type="button" data-v="vStats" aria-label="Статистика" title="Статистика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="tb-l">Статистика</span></button>
+      <button type="button" data-v="vSet" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tb-l">Настройки</span></button>
     </nav>
   </div>
 </div>
@@ -606,6 +618,7 @@ $('logoutBtn').addEventListener('click', () => {
 
 function showPanel() {
   loginScreen.classList.add('hidden'); panel.classList.remove('hidden');
+  if (window.fillSettingsNow) window.fillSettingsNow();
   const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Антон' : /alga/i.test(authEmail) ? 'Катя' : '';
   $('helloTxt').textContent = who ? 'Привет, ' + who : 'Привет';
   const now = new Date();
@@ -906,9 +919,10 @@ let curView = 'vList';
 try { curView = sessionStorage.getItem('alga_view') || 'vList'; } catch (e) {}
 function showView(v) {
   curView = v; try { sessionStorage.setItem('alga_view', v); } catch (e) {}
-  ['vList', 'vCal', 'vStats'].forEach((id) => $(id).classList.toggle('hidden', id !== v));
+  ['vList', 'vCal', 'vStats', 'vSet'].forEach((id) => $(id).classList.toggle('hidden', id !== v));
   [...$('tabbar').children].forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
+  if (v === 'vSet') updBell();
 }
 $('tabbar').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) showView(b.dataset.v); });
 showView(curView);
@@ -986,7 +1000,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202163334';
+const ALGA_BUILD = '20261202163839';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1001,6 +1015,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) chec
 window.addEventListener('pageshow', checkUpdate);
 setInterval(() => { if (!document.hidden) checkUpdate(); }, 3 * 60 * 1000);
 checkUpdate();
+
+/* ── настройки ── */
+function updBell() {
+  const st = !('Notification' in window) ? 'na' : Notification.permission;
+  const on = st === 'granted';
+  $('bellBtn').classList.toggle('on', on);
+  $('bellState').textContent = on ? 'Включены: звук и push о новых заявках' : st === 'denied' ? 'Запрещены в настройках iPhone' : st === 'na' ? 'Работает только звук, пока админка открыта' : 'Выключены. Нажмите, чтобы включить';
+}
+$('bellBtn').addEventListener('click', () => setTimeout(updBell, 400));
+window.fillSettingsNow = function fillSettings() {
+  const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Антон' : /alga/i.test(authEmail) ? 'Катя' : '';
+  $('setName').textContent = who || 'Администратор'; $('setMail').textContent = authEmail || '';
+  $('setAva').textContent = (who || 'A')[0];
+  const b = ALGA_BUILD, m = /^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d)/.exec(b);
+  $('setVer').textContent = m ? `Версия админки от ${m[3]}.${m[2]}.${m[1]}` : '';
+};
+window.fillSettingsNow();
 
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
@@ -1095,6 +1126,37 @@ html,body{background:var(--bg)}
 .alga-admin .tabbar .tb-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .alga-admin .tabbar button.on{background:linear-gradient(135deg,#1aa6d6,#0e5f76);color:#fff;box-shadow:0 6px 16px -6px rgba(14,95,118,.6)}
 .alga-admin .tabbar .tb-badge,.alga-admin .tabbar button.on .tb-badge{position:absolute;top:4px;right:8px;left:auto;margin:0;min-width:17px;height:17px;padding:0 4px;font-size:10px;border-radius:9px;background:#e5484d;color:#fff;border:2px solid #fff}
+
+/* ── настройки ── */
+.alga-admin .tabbar button{width:52px}
+.alga-admin .set-h{font-family:var(--head);font-size:24px;font-weight:600;margin:0 0 14px}
+.alga-admin .set-lbl{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:20px 6px 8px}
+.alga-admin .set-card{width:100%;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e8eef0;border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);font:inherit;color:var(--ink);text-align:left}
+.alga-admin button.set-card{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .15s}
+.alga-admin button.set-card:active{transform:scale(.98)}
+.alga-admin .set-me .set-ava{width:46px;height:46px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:20px;font-weight:600;color:#fff;background:linear-gradient(135deg,#1aa6d6,#0e5f76)}
+.alga-admin .set-me b{display:block;font-family:var(--head);font-size:18px;font-weight:600}
+.alga-admin .set-me small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.alga-admin .set-ic{width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;background:#eef5f7;color:var(--teal)}
+.alga-admin .set-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.alga-admin .set-tx b{font-size:15px;font-weight:700}
+.alga-admin .set-tx small{font-size:12.5px;color:var(--muted)}
+.alga-admin .set-tx .set-hint{color:var(--faint);margin-top:2px;line-height:1.35}
+.alga-admin .set-sync{align-items:flex-start;flex-wrap:wrap}
+.alga-admin .set-btn{display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 14px;border-radius:999px;border:0;font:inherit;font-size:13.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#1aa6d6,#0e5f76);cursor:pointer;margin-left:54px}
+.alga-admin .set-btn svg{width:17px;height:17px}
+.alga-admin .set-btn.spin svg{animation:algaSpin .9s linear infinite}
+.alga-admin .set-btn.done{background:#0f9d63}
+.alga-admin .set-sw{width:46px;height:28px;border-radius:14px;background:#dfe7ea;flex:none;position:relative;transition:background .2s}
+.alga-admin .set-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.alga-admin #bellBtn.on .set-sw{background:#0f9d63}
+.alga-admin #bellBtn.on .set-sw i{transform:translateX(18px)}
+.alga-admin .set-out{margin-top:22px;color:var(--err)}
+.alga-admin .set-out .set-ic{background:#fdeeec;color:var(--err)}
+.alga-admin .set-ver{text-align:center;color:var(--faint);font-size:12px;margin-top:16px}
+.alga-admin #syncDate .sbr{display:none}
+.alga-admin .set-sync{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px 14px;align-items:start}
+.alga-admin .set-btn.sync-btn{grid-column:1/-1;margin:2px 0 0;width:100%;justify-content:center;height:44px;color:#fff !important;border:0 !important}
 </style>
 </body>
 </html>
