@@ -712,7 +712,7 @@ function when(b) {
 function waiting(b) {
   if (!b.created_ts) return null;
   const m = Math.max(0, Math.round((Date.now() - b.created_ts) / 6e4));
-  const txt = m < 60 ? m + ' мин' : m < 1440 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + (m % 60) + ' мин' : '') : Math.floor(m / 1440) + ' ' + plural(Math.floor(m / 1440), 'день', 'дня', 'дней');
+  const txt = m < 1 ? 'меньше минуты' : m < 60 ? m + ' мин' : m < 1440 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + (m % 60) + ' мин' : '') : Math.floor(m / 1440) + ' ' + plural(Math.floor(m / 1440), 'день', 'дня', 'дней');
   return [txt, m >= 60];
 }
 /* Ник Telegram мини-приложение дописывает в пожелания строкой «Telegram: @ник» */
@@ -903,7 +903,7 @@ function openModal(id) {
     try {
       await api('status', { method: 'POST', body: { id, status: ns } });
       $('dPill').className = 'pill ' + STATUS[ns].cls; $('dPill').textContent = STATUS[ns].label;
-      toast('«' + (b.fio || 'Заявка') + '» → ' + STATUS[ns].label.toLowerCase());
+      toast('Статус: ' + STATUS[ns].label.toLowerCase());
     } catch (err) {
       b.status = old; render();
       btns.forEach((x) => x.classList.toggle('cur', x.dataset.st === old));
@@ -1018,7 +1018,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202170911';
+const ALGA_BUILD = '20261202172753';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1354,6 +1354,12 @@ html,body{background:var(--bg)}
 .alga-admin .top-title{justify-content:center}
 .alga-admin .top-title h1.hello{justify-content:center;padding:4px 0 !important}
 .alga-admin .top-title h1.hello #helloTxt{text-align:center;flex:0 1 auto}
+
+/* QA: фон над прилипшим переключателем, чтобы карточки не просвечивали */
+.alga-admin .seg::before{content:"";position:absolute;left:-20px;right:-20px;bottom:100%;height:calc(env(safe-area-inset-top) + 40px);background:var(--bg);pointer-events:none}
+.alga-admin .seg{box-shadow:0 10px 18px -14px rgba(16,48,58,.25)}
+/* QA: в открытой заявке уведомление ниже, над краем экрана */
+.alga-modal-overlay.show ~ .alga-toast{bottom:calc(env(safe-area-inset-bottom) + 18px)}
 </style>
 </body>
 </html>
