@@ -847,7 +847,6 @@ function openModal(id) {
   else { add('Дата', fmtFull(b.date1)); add('Человек', b.people); }
   add('Остров выезда', b.island);
   add('Приватный трансфер', b.transfer);
-  add('Источник', srcOf(b) === 'tg' ? 'Мини-приложение в Telegram' : 'Форма на сайте');
   add('Получена', b.received);
 
   const ic = {
@@ -1017,7 +1016,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202170303';
+const ALGA_BUILD = '20261202170459';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
