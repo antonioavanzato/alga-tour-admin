@@ -303,7 +303,7 @@ body{min-height:100vh;}
 
   <div id="panel" class="hidden">
     <div class="top">
-      <div class="top-title"><h1>Заявки<span id="dbDot" class="db-dot" title="Соединение с базой данных"></span></h1><span id="userEmail" class="user-email"></span></div>
+      <div class="top-title"><h1 class="hello"><span id="helloTxt">Привет</span><span id="dbDot" class="db-dot" title="Соединение с базой данных"></span></h1><span id="userEmail" class="user-email"></span></div>
       <div class="user">
         <span class="sync-info" id="syncInfo" title="Когда мини-приложение последний раз взяло данные с сайта"><span class="sl">Данные: </span><span id="syncDate">…</span></span>
         <button class="icon-btn sync-btn" id="syncBtn" title="Обновить данные мини-приложения с сайта">
@@ -395,6 +395,11 @@ html::-webkit-scrollbar,body::-webkit-scrollbar,.alga-admin *::-webkit-scrollbar
 .src-site{background:var(--subtle);color:var(--muted);border:1px solid var(--line)}
 @media (prefers-color-scheme:dark){.src-tg{color:#7cc9f0;background:rgba(42,163,224,.18)}}
 .alga-modal .d-tr{display:flex;align-items:center;gap:6px}
+
+/* приветствие в шапке */
+.alga-admin .top-title h1.hello{font-size:23px;font-weight:600;letter-spacing:0}
+.alga-admin .top-title h1.hello .db-dot{width:7px;height:7px;margin-left:8px}
+.alga-admin .top-title .user-email{text-transform:none;letter-spacing:.02em;font-size:12.5px;font-weight:600;margin-top:5px}
 
 /* ── нижнее меню ── */
 .alga-admin #panel{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
@@ -602,7 +607,10 @@ $('logoutBtn').addEventListener('click', () => {
 
 function showPanel() {
   loginScreen.classList.add('hidden'); panel.classList.remove('hidden');
-  $('userEmail').textContent = !authEmail ? '' : (/^antonioavanzato@/i.test(authEmail) ? 'Антон' : 'Катя');
+  const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Антон' : /alga/i.test(authEmail) ? 'Катя' : '';
+  $('helloTxt').textContent = who ? 'Привет, ' + who : 'Привет';
+  const now = new Date();
+  $('userEmail').textContent = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][now.getDay()] + ', ' + now.getDate() + ' ' + ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'][now.getMonth()];
   $('userEmail').title = authEmail || '';
   if ('Notification' in window && Notification.permission === 'granted') { $('bellBtn').classList.add('on'); enablePush(); }
   knownIds = null; startPolling();
@@ -979,7 +987,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202162849';
+const ALGA_BUILD = '20261202163100';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
