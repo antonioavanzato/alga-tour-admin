@@ -386,6 +386,16 @@ body{min-height:100vh;}
 /* полосы прокрутки скрыты везде, прокрутка работает */
 html,body,.alga-admin *,.alga-modal,.alga-modal *{scrollbar-width:none;-ms-overflow-style:none}
 html::-webkit-scrollbar,body::-webkit-scrollbar,.alga-admin *::-webkit-scrollbar,.alga-modal::-webkit-scrollbar,.alga-modal *::-webkit-scrollbar{display:none;width:0;height:0}
+/* значок источника */
+.alga-admin .nm-line{display:flex;align-items:center;gap:8px;min-width:0}
+.alga-admin .nm-line .nm{min-width:0}
+.alga-admin .src,.alga-modal .src{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;letter-spacing:.02em;border-radius:6px;padding:2px 6px 2px 5px;line-height:1.2}
+.alga-admin .src svg,.alga-modal .src svg{width:11px;height:11px}
+.src-tg{background:rgba(42,163,224,.13);color:#1b7fb3}
+.src-site{background:var(--subtle);color:var(--muted);border:1px solid var(--line)}
+@media (prefers-color-scheme:dark){.src-tg{color:#7cc9f0;background:rgba(42,163,224,.18)}}
+.alga-modal .d-tr{display:flex;align-items:center;gap:6px}
+
 /* ── нижнее меню ── */
 .alga-admin #panel{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
 .alga-admin .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);
@@ -683,10 +693,19 @@ function waiting(b) {
 }
 /* Ник Telegram мини-приложение дописывает в пожелания строкой «Telegram: @ник» */
 function splitNotes(notes) {
-  let tg = '';
-  const rest = String(notes || '').replace(/(^|\n)\s*Telegram:\s*@([A-Za-z0-9_]{3,32})\s*(?=\n|$)/, (m, p, u) => { tg = u; return p; }).trim();
-  return { tg, notes: rest };
+  let tg = '', mini = false;
+  const rest = String(notes || '')
+    .replace(/(^|\n)\s*Telegram:\s*@([A-Za-z0-9_]{3,32})\s*(?=\n|$)/, (m, p, u) => { tg = u; return p; })
+    .replace(/(^|\n)\s*Источник:\s*мини-приложение\s*(?=\n|$)/i, (m, p) => { mini = true; return p; }).trim();
+  return { tg, notes: rest, mini: mini || !!tg };
 }
+/* Откуда заявка: мини-приложение ставит метку в пожеланиях (старые заявки узнаём по строке Telegram), остальные — с сайта */
+const srcOf = (b) => splitNotes(b.notes).mini ? 'tg' : 'site';
+const SRC_IC = {
+  tg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6 0 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.7 3.5c.6.4 1.4.1 1.6-.6l3-14c.2-.9-.6-1.5-1.3-1z"/></svg>',
+  site: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>',
+};
+const srcBadge = (b) => { const s = srcOf(b); return `<span class="src src-${s}" title="${s === 'tg' ? 'Мини-приложение в Telegram' : 'Форма на сайте'}">${SRC_IC[s]}${s === 'tg' ? 'Telegram' : 'Сайт'}</span>`; };
 const IC = {
   cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
   ppl:'<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.3 3.3 0 0 1 0 6.4M18 14.8c2 .7 3.2 2.4 3.5 5.2"/></svg>',
@@ -731,7 +750,7 @@ function render() {
   if (term) {
     const digits = term.replace(/\D/g, '');
     rows = typed.filter((b) => {
-      const hay = [b.fio, b.phone, b.service, b.notes, b.island].join(' ').toLowerCase();
+      const hay = [b.fio, b.phone, b.service, b.notes, b.island, srcOf(b) === 'tg' ? 'telegram телеграм мини' : 'сайт'].join(' ').toLowerCase();
       return hay.includes(term) || (digits.length >= 3 && String(b.phone || '').replace(/\D/g, '').includes(digits));
     }).sort((a, b) => (b.created_ts || 0) - (a.created_ts || 0));
     $('listHead').textContent = rows.length ? 'Найдено: ' + rows.length + ' · во всех статусах' : '';
@@ -759,7 +778,7 @@ function row(b, i, showStatus) {
   ].join('');
   return `<button type="button" class="row" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
     <span class="rail" style="background:${TYPE_COLOR[t] || '#2bbdee'}"></span>
-    <span style="min-width:0"><span class="nm" style="display:block">${esc(b.fio) || '—'}</span>
+    <span style="min-width:0"><span class="nm-line"><span class="nm">${esc(b.fio) || '—'}</span>${srcBadge(b)}</span>
       <span class="sv" style="display:block">${esc(TYPE_LABEL[t] || t)}${b.service && b.service !== TYPE_LABEL[t] ? ' · ' + esc(b.service) : ''}</span>
       <span class="mt">${chips(b, false)}</span></span>
     <span class="rt">${right}</span>
@@ -800,6 +819,7 @@ function openModal(id) {
   else { add('Дата', fmtFull(b.date1)); add('Человек', b.people); }
   add('Остров выезда', b.island);
   add('Приватный трансфер', b.transfer);
+  add('Источник', srcOf(b) === 'tg' ? 'Мини-приложение в Telegram' : 'Форма на сайте');
   add('Получена', b.received);
 
   const ic = {
@@ -814,7 +834,7 @@ function openModal(id) {
   modalBox.innerHTML = `
     <div class="d-top">
       <button type="button" class="d-back" onclick="window.closeAlgaModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Заявки</button>
-      <span class="pill ${STATUS[st].cls}" id="dPill">${STATUS[st].label}${wt ? ' · ждёт ' + wt[0] : ''}</span>
+      <span class="d-tr">${srcBadge(b)}<span class="pill ${STATUS[st].cls}" id="dPill">${STATUS[st].label}${wt ? ' · ждёт ' + wt[0] : ''}</span></span>
     </div>
     <div class="d-body">
       <div>
@@ -951,13 +971,15 @@ function renderStats(live) {
     </div>
     <div class="panel-box"><h3>Заявки за 14 дней</h3>
       <div class="days">${days.map(([s, n]) => { const d = new Date(s); return `<div class="day${s === today ? ' now' : ''}" title="${d.getDate()} ${MONTHS_G[d.getMonth()]}: ${n}"><span class="v">${n || ''}</span><i style="height:${Math.max(n ? 8 : 2, n / dmax * 100)}%"></i><span class="d">${d.getDate()}</span></div>`; }).join('')}</div></div>
+    <div class="panel-box"><h3>Откуда приходят</h3>${(() => { const tg = cnt((b) => srcOf(b) === 'tg'), si = total - tg, mx = Math.max(1, tg, si);
+      return `<div class="hb"><span>Telegram</span><span class="tr"><i style="width:${tg / mx * 100}%;background:#2aa3e0"></i></span><b>${tg}</b></div><div class="hb"><span>Сайт</span><span class="tr"><i style="width:${si / mx * 100}%"></i></span><b>${si}</b></div>`; })()}</div>
     <div class="panel-box"><h3>По услугам</h3>
       ${TYPE_CHIP.slice(1).filter(([k]) => by[k]).sort((a, b) => by[b[0]] - by[a[0]]).map(([k, l]) => `<div class="hb"><span>${l}</span><span class="tr"><i style="width:${by[k] / tmax * 100}%;background:${TYPE_COLOR[k]}"></i></span><b>${by[k]}</b></div>`).join('') || '<div class="faint-t">Пока нет данных</div>'}</div>
     ${islTop.length ? `<div class="panel-box"><h3>Острова выезда</h3>${islTop.map(([k, n]) => `<div class="hb"><span>${esc(k)}</span><span class="tr"><i style="width:${n / imax * 100}%"></i></span><b>${n}</b></div>`).join('')}</div>` : ''}`;
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202162543';
+const ALGA_BUILD = '20261202162849';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
