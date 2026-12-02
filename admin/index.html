@@ -318,29 +318,14 @@ body{min-height:100vh;}
         </button>
       </div>
     </div>
-    <div class="stats" id="stats"></div>
     <div class="search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#aab8bd" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="#aab8bd" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input type="text" id="searchInput" placeholder="Поиск по имени или телефону">
+      <input type="text" id="searchInput" placeholder="Имя, телефон или услуга">
       <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск">&times;</button>
     </div>
-    <div class="filter-row">
-      <select id="typeFilter">
-        <option value="">Все услуги</option>
-        <option value="excursion">Экскурсии</option>
-        <option value="resort">Резорты</option>
-        <option value="hotel">Отели</option>
-        <option value="author">Авторские туры</option>
-        <option value="diving">Дайвинг</option>
-      </select>
-      <select id="statusFilter">
-        <option value="">Все статусы</option>
-        <option value="new">Новые</option>
-        <option value="progress">В работе</option>
-        <option value="done">Подтверждённые</option>
-        <option value="cancel">Отменённые</option>
-      </select>
-    </div>
+    <div class="seg" id="seg" role="tablist" aria-label="Статус заявок"></div>
+    <div class="tchips" id="tchips"></div>
+    <div class="list-head" id="listHead"></div>
     <div class="list" id="list"></div>
     <div class="empty hidden" id="empty">Заявок не найдено</div>
   </div>
@@ -351,6 +336,82 @@ body{min-height:100vh;}
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
 </div>
 
+<style>
+/* ── вариант 2: вкладки по статусам, компактные строки, заявка на весь экран ── */
+.alga-admin .search{margin-bottom:12px}
+.alga-admin .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:var(--subtle);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;position:sticky;top:calc(env(safe-area-inset-top) + 6px);z-index:20;box-shadow:var(--shadow)}
+.alga-admin .seg button{font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:none;border:0;border-radius:14px;padding:9px 2px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;-webkit-tap-highlight-color:transparent;transition:background .2s,color .2s}
+.alga-admin .seg button b{font-family:var(--head);font-size:19px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.alga-admin .seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(14,95,118,.08),0 6px 14px -8px rgba(14,95,118,.35)}
+.alga-admin .seg button.on[data-st="new"] b{color:#c9861f}.alga-admin .seg button.on[data-st="progress"] b{color:var(--aqua)}
+.alga-admin .seg button.on[data-st="done"] b{color:#2bb673}.alga-admin .seg button.on[data-st="cancel"] b{color:var(--err)}
+.alga-admin .seg.searching button{opacity:.45}
+.alga-admin .tchips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * max(16px,env(safe-area-inset-left))) 14px;padding:0 max(16px,env(safe-area-inset-left)) 2px}
+.alga-admin .tchips::-webkit-scrollbar{display:none}
+.alga-admin .tchip{flex:none;display:inline-flex;align-items:center;gap:7px;font:inherit;font-size:13px;font-weight:600;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.alga-admin .tchip i{width:8px;height:8px;border-radius:50%;flex:none}
+.alga-admin .tchip.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.alga-admin .list-head{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin:0 4px 8px}
+.alga-admin .list{gap:8px}
+.alga-admin .row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;
+  background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px 12px 18px;cursor:pointer;box-shadow:var(--shadow);-webkit-tap-highlight-color:transparent;
+  animation:alga-up .35s var(--ease) both;transition:transform .2s var(--ease),border-color .2s}
+.alga-admin .row:active{transform:scale(.98)}
+.alga-admin .row .rail{position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 9px 9px 0}
+.alga-admin .row .nm{font-family:var(--head);font-size:17.5px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alga-admin .row .sv{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alga-admin .row .mt{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.alga-admin .mc{font-size:12px;font-weight:600;color:var(--ink);background:var(--subtle);border:1px solid var(--line);border-radius:8px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.alga-admin .row .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;align-self:start}
+.alga-admin .when{font-size:12px;font-weight:800;color:var(--teal);white-space:nowrap}
+.alga-admin .when.hot{color:#d0527a}.alga-admin .when.past{color:var(--faint);font-weight:700}
+.alga-admin .age{font-size:11px;font-weight:700;color:var(--faint);white-space:nowrap}
+.alga-admin .age.late{color:var(--err)}
+.alga-admin .pill,.alga-modal .pill{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.alga-admin .empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.alga-admin .empty-state svg{color:var(--aqua);margin-bottom:10px}
+.alga-admin .empty-state b{display:block;font-family:var(--head);font-size:20px;font-weight:600;color:var(--ink);margin-bottom:4px}
+@media (min-width:760px){.alga-admin .list{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+@media (prefers-color-scheme:dark){.alga-admin .when{color:var(--aqua-soft)}.alga-admin .seg button.on[data-st="new"] b{color:#f3c27a}}
+
+/* заявка на весь экран */
+.alga-modal-overlay{align-items:stretch !important;justify-content:flex-end !important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.alga-modal{max-width:520px !important;max-height:none !important;height:100%;border-radius:0 !important;border:0 !important;border-left:1px solid var(--line) !important;
+  padding:0 0 calc(env(safe-area-inset-bottom) + 24px) !important;transform:translateX(100%) !important;transition:transform .38s cubic-bezier(.32,.72,.24,1) !important;background:var(--bg) !important}
+.alga-modal-overlay.show .alga-modal{transform:none !important}
+.alga-modal .d-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));background:var(--bg);border-bottom:1px solid var(--line)}
+.alga-modal .d-back{display:inline-flex;align-items:center;gap:4px;font:inherit;font-size:15px;font-weight:700;color:var(--teal);background:none;border:0;padding:8px 6px;cursor:pointer}
+.alga-modal .d-body{padding:16px max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:14px}
+.alga-modal .d-type{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.alga-modal .d-type i{width:9px;height:9px;border-radius:50%}
+.alga-modal .d-svc{font-family:var(--head);font-size:26px;font-weight:600;line-height:1.12;margin:6px 0 0;word-break:break-word}
+.alga-modal .d-chips{display:flex;gap:6px;flex-wrap:wrap}
+.alga-modal .d-chips .mc{font-size:13px;padding:5px 10px;border-radius:10px;background:var(--card)}
+.alga-modal .m-rows{margin:0 !important;background:var(--card) !important}
+.alga-modal .m-notes{margin:0 !important}
+.alga-modal .d-acts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.alga-modal .d-act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:66px;border-radius:18px;font:inherit;font-size:12px;font-weight:700;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);-webkit-tap-highlight-color:transparent}
+.alga-modal .d-act.wa{background:#25a463;border-color:transparent;color:#fff}
+.alga-modal .d-act.tg{background:#2aa3e0;border-color:transparent;color:#fff}
+.alga-modal .d-act:active{transform:scale(.95)}
+.alga-modal .d-lbl{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:-6px}
+.alga-modal .d-st{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.alga-modal .d-st button{font:inherit;font-size:14px;font-weight:700;height:48px;border-radius:14px;border:1.5px solid transparent;cursor:pointer;opacity:.6;transition:opacity .2s,border-color .2s}
+.alga-modal .d-st button.cur{opacity:1;border-color:currentColor}
+.alga-modal .d-st button:disabled{cursor:wait}
+.alga-modal .d-del{align-self:center;font:inherit;font-size:14px;font-weight:700;color:var(--err);background:none;border:0;padding:10px 16px;cursor:pointer;display:inline-flex;gap:7px;align-items:center}
+.alga-modal .st-new{color:#9a5b06;background:#fbefd6}.alga-modal .st-progress{color:#0b6f93;background:var(--aqua-pale)}
+.alga-modal .st-done{color:#136a49;background:#dcf2e6}.alga-modal .st-cancel{color:#a8382f;background:#fbe4e1}
+@media (prefers-color-scheme:dark){
+  .alga-modal .st-new{color:#f3c27a;background:rgba(224,160,58,.16)}.alga-modal .st-progress{color:var(--aqua-soft)}
+  .alga-modal .st-done{color:#7fdcae;background:rgba(43,182,115,.15)}.alga-modal .st-cancel{color:#f39b92;background:rgba(239,122,112,.15)}}
+
+.alga-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:10000;
+  display:flex;align-items:center;justify-content:space-between;gap:14px;width:max-content;max-width:min(92vw,440px);background:#103943;color:#eaf6fa;border-radius:16px;padding:12px 14px 12px 16px;font-family:var(--body);font-size:14px;font-weight:600;box-shadow:0 16px 40px -12px rgba(0,0,0,.4);transition:transform .25s,opacity .25s}
+.alga-toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.alga-toast button{font:inherit;font-weight:800;color:#7fe3d0;background:none;border:0;padding:4px 2px;cursor:pointer;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.alga-admin .row{animation:none}.alga-modal,.alga-toast{transition:none !important}}
+</style>
 <script type="module">
 const API_URL = 'https://functions.yandexcloud.net/d4ed9gsamgdaflofq6jj';
 let authToken = localStorage.getItem('alga_token') || null;
@@ -490,10 +551,23 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && au
 
 if (authToken) showPanel(); else showLogin();
 
-['searchInput','typeFilter','statusFilter'].forEach((id) => $(id).addEventListener('input', render));
-/* Плашки сверху работают как фильтр по статусу; повторное нажатие — снова все заявки */
-$('stats').addEventListener('click', (e) => { const t = e.target.closest('.stat'); if (!t) return; const v = t.dataset.st; $('statusFilter').value = ($('statusFilter').value === v && v) ? '' : v; render(); });
+/* ── вариант 2: состояние экрана ── */
+const TYPE_COLOR = { excursion:'#2bbdee', resort:'#14a3a0', hotel:'#8a6fd1', author:'#d9822b', diving:'#1f6fb8', sport:'#d0527a' };
+const TYPE_CHIP = [['', 'Все услуги'], ['excursion','Экскурсии'], ['resort','Резорты'], ['hotel','Отели'], ['author','Авторские'], ['diving','Дайвинг'], ['sport','Спорт']];
+const SEG = [['new','Новые'], ['progress','В работе'], ['done','Готово'], ['cancel','Отмена']];
+let curSt = 'new', curType = '';
+const pendingDel = new Map(); // id → таймер: заявка скрыта и удалится, если не нажать «Вернуть»
+try { curSt = sessionStorage.getItem('alga_seg') || 'new'; } catch (e) {}
 
+const toastEl = document.createElement('div'); toastEl.className = 'alga-toast'; document.body.appendChild(toastEl);
+let toastT = null;
+function toast(text, action, onAction, ms = 2600) {
+  toastEl.innerHTML = `<span>${esc(text)}</span>${action ? `<button type="button">${esc(action)}</button>` : ''}`;
+  if (action) toastEl.querySelector('button').onclick = () => { toastEl.classList.remove('on'); onAction(); };
+  toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+
+$('searchInput').addEventListener('input', render);
 (function () {
   const inp = $('searchInput'), clr = $('searchClear');
   const sync = () => clr.classList.toggle('show', inp.value.length > 0);
@@ -501,153 +575,215 @@ $('stats').addEventListener('click', (e) => { const t = e.target.closest('.stat'
   clr.addEventListener('click', () => { inp.value = ''; sync(); render(); inp.focus(); });
   sync();
 })();
+$('seg').addEventListener('click', (e) => {
+  const t = e.target.closest('button'); if (!t) return;
+  curSt = t.dataset.st; try { sessionStorage.setItem('alga_seg', curSt); } catch (e) {}
+  if ($('searchInput').value) { $('searchInput').value = ''; $('searchClear').classList.remove('show'); }
+  render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+$('tchips').addEventListener('click', (e) => { const t = e.target.closest('button'); if (!t) return; curType = t.dataset.t; render(); });
+$('list').addEventListener('click', (e) => { const r = e.target.closest('.row'); if (r) openModal(r.dataset.id); });
 
-function render() {
-  const count = (f) => allBookings.filter(f).length;
-  $('stats').innerHTML = [
-    ['Всего', allBookings.length, '#0e5f76', ''],
-    ['Новые', count(b => (b.status||'new') === 'new'), '#e0a03a', 'new'],
-    ['В работе', count(b => b.status === 'progress'), '#2bbdee', 'progress'],
-    ['Готово', count(b => b.status === 'done'), '#2bb673', 'done']
-  ].map(([l,n,c,v]) => `<button type="button" class="stat${$('statusFilter').value === v ? ' on' : ''}" data-st="${v}"><div class="stat-top"><span class="stat-label">${l}</span><span class="stat-dot" style="background:${c}"></span></div><div class="stat-n">${n}</div></button>`).join('');
-
-  const term = $('searchInput').value.trim().toLowerCase();
-  const tf = $('typeFilter').value, sf = $('statusFilter').value;
-  const rows = allBookings.filter((b) => {
-    const st = b.status || 'new';
-    if (tf && b.service_type !== tf) return false;
-    if (sf && st !== sf) return false;
-    if (term) { const hay = ((b.fio||'') + ' ' + (b.phone||'')).toLowerCase(); if (!hay.includes(term)) return false; }
-    return true;
-  });
-
-  $('empty').classList.toggle('hidden', rows.length > 0);
-  $('list').innerHTML = rows.map(card).join('');
-
-  document.querySelectorAll('.alga-admin .card').forEach((el) => {
-    el.addEventListener('click', (e) => { if (e.target.closest('.status-sel')) return; openModal(el.dataset.id); });
-  });
-  document.querySelectorAll('.alga-admin .status-sel').forEach((sel) => {
-    sel.addEventListener('click', (e) => e.stopPropagation());
-    sel.addEventListener('change', async function () {
-      const id = this.dataset.id, old = this.dataset.cur;
-      this.className = 'status-sel ' + STATUS[this.value].cls;
-      this.dataset.cur = this.value;
-      const rail = this.closest('.card').querySelector('.card-rail');
-      if (rail) rail.style.background = STATUS[this.value].dot;
-      try { await api('status', { method: 'POST', body: { id, status: this.value } }); }
-      catch (e) { alert('Не удалось сохранить статус'); this.value = old; this.dataset.cur = old; }
-    });
-  });
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const isoDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s || ''); return m ? new Date(+m[1], +m[2]-1, +m[3]).getTime() : null; };
+const todayTs = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const fmtD = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '.' + m[2] : (s || ''); };
+const fmtFull = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : (s || ''); };
+function plural(n, a, b, c) { n = Math.abs(n) % 100; const k = n % 10; return (n > 10 && n < 20) ? c : k === 1 ? a : (k >= 2 && k <= 4) ? b : c; }
+function nights(b) { const a = isoDay(b.date1), z = isoDay(b.date2); return a && z && z > a ? Math.round((z - a) / 864e5) : 0; }
+function when(b) {
+  const t = isoDay(b.date1); if (t === null) return null;
+  const n = Math.round((t - todayTs()) / 864e5);
+  if (n < 0) { const z = isoDay(b.date2); if (z !== null && z >= todayTs()) return ['Идёт сейчас', 'hot']; return ['Прошла', 'past']; }
+  if (n === 0) return ['Сегодня', 'hot'];
+  if (n === 1) return ['Завтра', 'hot'];
+  return ['Через ' + n + ' ' + plural(n, 'день', 'дня', 'дней'), ''];
+}
+function waiting(b) {
+  if (!b.created_ts) return null;
+  const m = Math.max(0, Math.round((Date.now() - b.created_ts) / 6e4));
+  const txt = m < 60 ? m + ' мин' : m < 1440 ? Math.floor(m / 60) + ' ч' + (m % 60 ? ' ' + (m % 60) + ' мин' : '') : Math.floor(m / 1440) + ' ' + plural(Math.floor(m / 1440), 'день', 'дня', 'дней');
+  return [txt, m >= 60];
+}
+/* Ник Telegram мини-приложение дописывает в пожелания строкой «Telegram: @ник» */
+function splitNotes(notes) {
+  let tg = '';
+  const rest = String(notes || '').replace(/(^|\n)\s*Telegram:\s*@([A-Za-z0-9_]{3,32})\s*(?=\n|$)/, (m, p, u) => { tg = u; return p; }).trim();
+  return { tg, notes: rest };
+}
+function chips(b, full) {
+  const t = b.service_type || 'excursion', out = [];
+  const n = nights(b);
+  if (b.date1) out.push('📅 ' + (b.date2 ? (full ? fmtFull(b.date1) + ' – ' + fmtFull(b.date2) : fmtD(b.date1) + '–' + fmtD(b.date2)) : (full ? fmtFull(b.date1) : fmtD(b.date1))) + (n ? ' · ' + n + ' ' + (t === 'author' ? plural(n, 'ночь', 'ночи', 'ночей') : plural(n, 'ночь', 'ночи', 'ночей')) : ''));
+  if (t === 'hotel') { if (b.guests) out.push('👥 ' + b.guests); if (b.people) out.push('🚪 ' + b.people + ' ' + plural(+b.people || 0, 'номер', 'номера', 'номеров')); }
+  else if (b.people) out.push('👥 ' + b.people);
+  if (b.island && full) out.push('⛴ ' + b.island);
+  if (b.transfer) out.push('🚤 трансфер');
+  return out.map((x) => `<span class="mc">${esc(x)}</span>`).join('');
+}
+function sortRows(rows, st) {
+  if (st === 'new') return rows.sort((a, b) => (b.created_ts || 0) - (a.created_ts || 0));
+  const today = todayTs();
+  const key = (b) => { const t = isoDay(b.date1); return t === null ? Infinity : t; };
+  const up = rows.filter((b) => key(b) >= today || (isoDay(b.date2) || -1) >= today).sort((a, b) => key(a) - key(b));
+  const past = rows.filter((b) => !up.includes(b)).sort((a, b) => key(b) - key(a));
+  return up.concat(past);
 }
 
-function esc(s){ return String(s==null?'':s).replace(/[&<>]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function render() {
+  const live = allBookings.filter((b) => !pendingDel.has(b.id));
+  const term = $('searchInput').value.trim().toLowerCase();
+  const typed = live.filter((b) => !curType || (b.service_type || 'excursion') === curType);
+  const cnt = (s) => typed.filter((b) => (b.status || 'new') === s).length;
 
-function card(b) {
-  const st = b.status || 'new';
-  const t = b.service_type || 'excursion';
-  const opts = Object.keys(STATUS).map(k => `<option value="${k}" ${k===st?'selected':''}>${STATUS[k].label}</option>`).join('');
-  const subParts = [];
-  if (b.service) subParts.push(esc(b.service)); else subParts.push(TYPE_LABEL[t] || t);
-  if (b.people) subParts.push(esc(b.people) + ' чел');
-  return `<div class="card" data-id="${b.id}">
-    <div class="card-rail" style="background:${STATUS[st].dot}"></div>
-    <div class="card-main">
-      <div class="card-meta"><span class="chip">${TYPE_LABEL[t]||t}</span><span class="card-time">${esc(b.received) || '—'}</span></div>
-      <div class="card-name">${esc(b.fio) || '—'}</div>
-      <div class="card-sub">${subParts.join(' · ')}</div>
-      <div class="card-phone">${esc(b.phone) || '—'}</div>
-    </div>
-    <div class="card-right">
-      <select class="status-sel ${STATUS[st].cls}" data-id="${b.id}" data-cur="${st}">${opts}</select>
-      <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </div>
-  </div>`;
+  $('seg').classList.toggle('searching', !!term);
+  $('seg').innerHTML = SEG.map(([k, l]) => `<button type="button" role="tab" data-st="${k}" aria-selected="${!term && curSt === k}" class="${!term && curSt === k ? 'on' : ''}"><b>${cnt(k)}</b>${l}</button>`).join('');
+  $('tchips').innerHTML = TYPE_CHIP.map(([k, l]) => `<button type="button" class="tchip${curType === k ? ' on' : ''}" data-t="${k}">${k ? `<i style="background:${TYPE_COLOR[k]}"></i>` : ''}${l}</button>`).join('');
+
+  let rows;
+  if (term) {
+    const digits = term.replace(/\D/g, '');
+    rows = typed.filter((b) => {
+      const hay = [b.fio, b.phone, b.service, b.notes, b.island].join(' ').toLowerCase();
+      return hay.includes(term) || (digits.length >= 3 && String(b.phone || '').replace(/\D/g, '').includes(digits));
+    }).sort((a, b) => (b.created_ts || 0) - (a.created_ts || 0));
+    $('listHead').textContent = rows.length ? 'Найдено: ' + rows.length + ' · во всех статусах' : '';
+  } else {
+    rows = sortRows(typed.filter((b) => (b.status || 'new') === curSt), curSt);
+    $('listHead').textContent = !rows.length ? '' : curSt === 'new' ? 'Сначала самые свежие' : 'По дате поездки · ближайшие сверху';
+  }
+
+  $('empty').classList.add('hidden');
+  if (!rows.length) {
+    const msg = term ? ['Ничего не нашлось', 'Попробуйте имя, часть телефона или название услуги'] :
+      curSt === 'new' ? ['Новых заявок нет', 'Все разобраны. Отличная работа ✨'] : ['Здесь пока пусто', 'Заявки появятся, когда вы смените им статус'];
+    $('list').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M3 14c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/></svg><b>${msg[0]}</b>${msg[1]}</div>`;
+    return;
+  }
+  $('list').innerHTML = rows.map((b, i) => row(b, i, !!term)).join('');
+}
+
+function row(b, i, showStatus) {
+  const st = b.status || 'new', t = b.service_type || 'excursion';
+  const w = when(b), wt = st === 'new' ? waiting(b) : null;
+  const right = [
+    w ? `<span class="when ${w[1]}">${w[0]}</span>` : '',
+    showStatus ? `<span class="pill ${STATUS[st].cls}">${STATUS[st].label}</span>` : wt ? `<span class="age${wt[1] ? ' late' : ''}">ждёт ${wt[0]}</span>` : '',
+  ].join('');
+  return `<button type="button" class="row" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
+    <span class="rail" style="background:${TYPE_COLOR[t] || '#2bbdee'}"></span>
+    <span style="min-width:0"><span class="nm" style="display:block">${esc(b.fio) || '—'}</span>
+      <span class="sv" style="display:block">${esc(TYPE_LABEL[t] || t)}${b.service && b.service !== TYPE_LABEL[t] ? ' · ' + esc(b.service) : ''}</span>
+      <span class="mt">${chips(b, false)}</span></span>
+    <span class="rt">${right}</span>
+  </button>`;
 }
 
 overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); });
-let modalClosedAt = 0;
-/* Пока открыта заявка, страница под ней не прокручивается (и при свайпе-закрытии тоже) */
+let modalClosedAt = 0, openId = null;
 let lockY = null;
 function lockScroll(){ if (lockY !== null) return; lockY = window.scrollY; const b = document.body.style;
   b.position = 'fixed'; b.top = (-lockY) + 'px'; b.left = '0'; b.right = '0'; b.width = '100%'; b.overflow = 'hidden'; }
 function unlockScroll(){ if (lockY === null) return; const y = lockY; lockY = null; const b = document.body.style;
   b.position = ''; b.top = ''; b.left = ''; b.right = ''; b.width = ''; b.overflow = ''; window.scrollTo(0, y); }
 overlay.addEventListener('touchmove', (e) => { if (!modalBox.contains(e.target)) e.preventDefault(); }, { passive: false });
-function closeModal(){ overlay.classList.remove('show'); modalClosedAt = Date.now(); unlockScroll(); }
+function closeModal(){ overlay.classList.remove('show'); modalClosedAt = Date.now(); openId = null; unlockScroll(); }
 window.closeAlgaModal = closeModal;
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && overlay.classList.contains('show')) closeModal(); });
 
-let dragStartY = null, dragging = false;
-modalBox.addEventListener('touchstart', (e) => {
-  if (modalBox.scrollTop > 0) return;
-  dragStartY = e.touches[0].clientY; dragging = true; modalBox.style.transition = 'none';
-}, { passive: true });
-modalBox.addEventListener('touchmove', (e) => {
-  if (!dragging || dragStartY === null) return;
-  const dy = e.touches[0].clientY - dragStartY;
-  if (dy > 0 && e.cancelable) e.preventDefault();
-  if (dy > 0) { modalBox.style.transform = 'translateY(' + dy + 'px)'; overlay.style.background = 'rgba(16,36,43,' + Math.max(0, 0.5 * (1 - dy / 250)) + ')'; }
-}, { passive: false });
-modalBox.addEventListener('touchend', (e) => {
-  if (!dragging) return;
-  dragging = false;
-  const dy = e.changedTouches[0].clientY - dragStartY;
-  modalBox.style.transition = ''; overlay.style.background = '';
-  if (dy > 120) { closeModal(); setTimeout(() => { modalBox.style.transform = ''; }, 300); }
-  else { modalBox.style.transform = ''; }
-  dragStartY = null;
-}, { passive: true });
+/* Свайп вправо от левого края закрывает заявку, как «назад» в iOS */
+let swX = null, swY = null;
+modalBox.addEventListener('touchstart', (e) => { const x = e.touches[0].clientX - modalBox.getBoundingClientRect().left; if (x < 40) { swX = e.touches[0].clientX; swY = e.touches[0].clientY; modalBox.style.transition = 'none'; } }, { passive: true });
+modalBox.addEventListener('touchmove', (e) => { if (swX === null) return; const dx = e.touches[0].clientX - swX; if (Math.abs(e.touches[0].clientY - swY) > Math.abs(dx) && dx < 20) { swX = null; modalBox.style.transition = ''; modalBox.style.transform = ''; return; } if (dx > 0) modalBox.style.setProperty('transform', `translateX(${dx}px)`, 'important'); }, { passive: true });
+modalBox.addEventListener('touchend', (e) => { if (swX === null) return; const dx = e.changedTouches[0].clientX - swX; swX = null; modalBox.style.transition = ''; modalBox.style.removeProperty('transform'); if (dx > 90) closeModal(); }, { passive: true });
 
 function openModal(id) {
   const b = byId[id]; if (!b) return;
-  const t = b.service_type || 'excursion';
+  openId = id;
+  const t = b.service_type || 'excursion', st = b.status || 'new';
   const digits = (b.phone || '').replace(/\D/g, '');
+  const { tg, notes } = splitNotes(b.notes);
+  const w = when(b), wt = st === 'new' ? waiting(b) : null;
   const rows = [];
-  const add = (k, v, mono) => { if (v) rows.push(`<div class="m-row"><span class="k">${k}</span><span class="v${mono?' mono':''}">${esc(v)}</span></div>`); };
-  const fmtD = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? m[3] + '.' + m[2] + '.' + m[1] : (s || ''); };
-
-  add('Телефон', b.phone, true);
-  add('Услуга', b.service);
-  if (t === 'hotel') { add('Дата заезда', fmtD(b.date1), true); add('Дата выезда', fmtD(b.date2), true); add('Номеров', b.people, true); add('Гостей', b.guests, true); }
-  else if (t === 'author') { add('Начало', fmtD(b.date1), true); add('Окончание', fmtD(b.date2), true); add('Человек', b.people, true); }
-  else { add('Дата', fmtD(b.date1), true); add('Человек', b.people, true); }
+  const add = (k, v) => { if (v) rows.push(`<div class="m-row"><span class="k">${k}</span><span class="v">${esc(v)}</span></div>`); };
+  add('Телефон', b.phone);
+  if (tg) add('Telegram', '@' + tg);
+  if (t === 'hotel') { add('Заезд', fmtFull(b.date1)); add('Выезд', fmtFull(b.date2)); add('Номеров', b.people); add('Гостей', b.guests); }
+  else if (t === 'author') { add('Начало', fmtFull(b.date1)); add('Окончание', fmtFull(b.date2)); add('Человек', b.people); }
+  else { add('Дата', fmtFull(b.date1)); add('Человек', b.people); }
   add('Остров выезда', b.island);
   add('Приватный трансфер', b.transfer);
-  add('Получено', b.received, true);
+  add('Получена', b.received);
 
-  const waIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.946C.16 5.335 5.495 0 12.05 0a11.817 11.817 0 018.413 3.488 11.824 11.824 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.86 9.86 0 001.51 5.26l-.999 3.648 3.978-1.607zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>';
-  const tgIcon = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0a12 12 0 00-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>';
-  const callIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
-  const copyIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="#3a4d54" stroke-width="1.8"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="#3a4d54" stroke-width="1.8"/></svg>';
-  const delIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" stroke="#c2453d" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const ic = {
+    wa: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>',
+    tg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6 0 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.7 3.5c.6.4 1.4.1 1.6-.6l3-14c.2-.9-.6-1.5-1.3-1z"/></svg>',
+    call: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+    copy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+    del: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',
+  };
+  const tgHref = tg ? `https://t.me/${tg}` : `tg://resolve?phone=${digits}`;
 
   modalBox.innerHTML = `
-    <div class="m-grab"></div>
-    <div class="m-head">
-      <div><span class="m-badge">${TYPE_LABEL[t]||t}</span><h3 class="m-name">${esc(b.fio) || '—'}</h3></div>
-      <button class="m-close" onclick="window.closeAlgaModal()">&times;</button>
+    <div class="d-top">
+      <button type="button" class="d-back" onclick="window.closeAlgaModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Заявки</button>
+      <span class="pill ${STATUS[st].cls}" id="dPill">${STATUS[st].label}${wt ? ' · ждёт ' + wt[0] : ''}</span>
     </div>
-    <div class="m-rows">${rows.join('')}</div>
-    ${b.notes ? `<div class="m-notes">📝 ${esc(b.notes)}</div>` : ''}
-    <div class="m-actions">
-      <a class="m-btn b-wa" href="whatsapp://send?phone=${digits}">${waIcon} WhatsApp</a>
-      <a class="m-btn b-tg" href="tg://resolve?phone=${digits}">${tgIcon} Telegram</a>
-      <a class="m-btn b-call" href="tel:+${digits}">${callIcon} Позвонить</a>
-      <button class="m-btn b-copy" id="copyPhone">${copyIcon} Копировать</button>
-      <button class="m-btn b-del" id="delBtn">${delIcon} Удалить заявку</button>
+    <div class="d-body">
+      <div>
+        <div class="d-type"><i style="background:${TYPE_COLOR[t] || '#2bbdee'}"></i>${esc(TYPE_LABEL[t] || t)}${w ? ' · ' + w[0] : ''}</div>
+        <h3 class="d-svc">${esc(b.fio) || '—'}</h3>
+        ${b.service && b.service !== TYPE_LABEL[t] ? `<div style="color:var(--muted);font-weight:600;margin-top:4px">${esc(b.service)}</div>` : ''}
+      </div>
+      <div class="d-chips">${chips(b, true)}</div>
+      <div class="d-acts">
+        <a class="d-act wa" href="https://wa.me/${digits}" target="_blank" rel="noopener">${ic.wa}WhatsApp</a>
+        <a class="d-act tg" href="${tgHref}" target="_blank" rel="noopener">${ic.tg}Telegram</a>
+        <a class="d-act" href="tel:+${digits}">${ic.call}Звонок</a>
+        <button type="button" class="d-act" id="copyPhone">${ic.copy}<span>Копировать</span></button>
+      </div>
+      ${notes ? `<div class="m-notes">📝 ${esc(notes)}</div>` : ''}
+      <div class="m-rows">${rows.join('')}</div>
+      <div class="d-lbl">Статус</div>
+      <div class="d-st" id="dSt">${Object.keys(STATUS).map((k) => `<button type="button" class="${STATUS[k].cls}${k === st ? ' cur' : ''}" data-st="${k}">${STATUS[k].label}</button>`).join('')}</div>
+      <button type="button" class="d-del" id="delBtn">${ic.del} Удалить заявку</button>
     </div>`;
-
+  modalBox.scrollTop = 0;
   overlay.classList.add('show'); lockScroll();
 
-  const copyBtn = $('copyPhone');
-  if (copyBtn) copyBtn.addEventListener('click', () => { navigator.clipboard?.writeText(b.phone || '').then(() => { copyBtn.innerHTML = '✓ Скопировано'; }); });
+  $('copyPhone').addEventListener('click', () => {
+    const done = () => toast('Телефон скопирован');
+    if (navigator.clipboard) navigator.clipboard.writeText(b.phone || '').then(done, () => toast(b.phone || ''));
+    else toast(b.phone || '');
+  });
 
-  const delBtn = $('delBtn');
-  if (delBtn) delBtn.addEventListener('click', async () => {
-    if (!confirm('Удалить заявку «' + (b.fio || '') + '» безвозвратно?')) return;
-    delBtn.disabled = true; delBtn.textContent = 'Удаление...';
-    try { await api('delete', { method: 'POST', body: { id } }); closeModal(); refreshData(); }
-    catch (e) { alert('Не удалось удалить заявку.'); delBtn.disabled = false; delBtn.innerHTML = delIcon + ' Удалить заявку'; }
+  $('dSt').addEventListener('click', async (e) => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    const ns = btn.dataset.st, old = b.status || 'new';
+    if (ns === old) return;
+    const btns = [...$('dSt').querySelectorAll('button')];
+    btns.forEach((x) => { x.disabled = true; x.classList.toggle('cur', x === btn); });
+    b.status = ns; render();
+    try {
+      await api('status', { method: 'POST', body: { id, status: ns } });
+      $('dPill').className = 'pill ' + STATUS[ns].cls; $('dPill').textContent = STATUS[ns].label;
+      toast('«' + (b.fio || 'Заявка') + '» → ' + STATUS[ns].label.toLowerCase());
+    } catch (err) {
+      b.status = old; render();
+      btns.forEach((x) => x.classList.toggle('cur', x.dataset.st === old));
+      if (err.message !== 'unauthorized') toast('Не сохранилось. Проверьте интернет и попробуйте ещё раз', null, null, 4000);
+    } finally { btns.forEach((x) => { x.disabled = false; }); }
+  });
+
+  /* Удаление: заявка сразу пропадает, но 6 секунд её можно вернуть. В базе она стирается только после этого. */
+  $('delBtn').addEventListener('click', () => {
+    closeModal();
+    const timer = setTimeout(async () => {
+      try { await api('delete', { method: 'POST', body: { id } }); pendingDel.delete(id); refreshData(); }
+      catch (e) { pendingDel.delete(id); render(); toast('Не удалось удалить, заявка осталась', null, null, 4000); }
+    }, 6000);
+    pendingDel.set(id, timer); render();
+    toast('Заявка удалена', 'Вернуть', () => { clearTimeout(pendingDel.get(id)); pendingDel.delete(id); render(); }, 6000);
   });
 }
 
