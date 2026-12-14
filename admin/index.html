@@ -1054,7 +1054,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214160127';
+const ALGA_BUILD = '20261214160957';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1138,8 +1138,11 @@ function setIconBadge(n) {
 }
 /* ── диагностика push ── */
 const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.floor(m / 60) + ' ч назад' : Math.floor(m / 1440) + ' дн назад'; };
+let diagSeq = 0;
 window.updPushDiag = async function () {
   const box = $('pushDiag'); if (!box) return;
+  const seq = ++diagSeq; // на экран попадает только самая свежая проверка
+  if (pushBusy) { const sm0 = $('pushSummary'); if (sm0) { sm0.className = 'set-card ps-card'; sm0.innerHTML = '<span class="ps-ic">…</span><span class="set-tx"><b>Проверяем уведомления…</b></span>'; } return; }
   const rows = [], probs = [];
   const row = (k, v, cls) => rows.push(`<div class="dg-row"><span>${k}</span><b class="${cls || ''}">${v}</b></div>`);
   const perm = !('Notification' in window) ? 'na' : Notification.permission;
@@ -1149,7 +1152,8 @@ window.updPushDiag = async function () {
   row('Админка на экране «Домой»', standalone ? 'да' : 'нет — push не придут', standalone ? 'ok' : 'bad');
   row('Разрешение iPhone', perm === 'granted' ? 'разрешено' : perm === 'denied' ? 'запрещено' : perm === 'na' ? 'не поддерживается' : 'не выдано', perm === 'granted' ? 'ok' : 'bad');
   let hasSub = false;
-  try { const reg = await navigator.serviceWorker.getRegistration('sw.js'); hasSub = !!(reg && await reg.pushManager.getSubscription()); } catch (e) {}
+  try { const reg = (await navigator.serviceWorker.getRegistration()) || (await navigator.serviceWorker.getRegistration('sw.js')); hasSub = !!(reg && await reg.pushManager.getSubscription()); } catch (e) {}
+  if (seq !== diagSeq || pushBusy) return; // пока ждали ответ, началась более свежая проверка
   if (perm === 'granted' && !hasSub) probs.push(['Нет подписки на push', 'Нажмите «Переподключить уведомления» внизу']);
   row('Подписка на этом телефоне', hasSub ? 'есть' : 'нет', hasSub ? 'ok' : 'bad');
   const ok = +lsGet('alga_push_ok') || 0, err = lsGet('alga_push_err');
