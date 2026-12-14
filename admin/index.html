@@ -1054,7 +1054,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214161217';
+const ALGA_BUILD = '20261214161955';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1550,6 +1550,18 @@ body.kb-open .alga-admin .tabbar{opacity:0;pointer-events:none;transform:transla
 .alga-admin .dg-more[open] summary svg{transform:rotate(180deg)}
 .alga-admin .dg-more[open] summary{border-radius:16px 16px 0 0;border-bottom:0}
 .alga-admin .dg-more .set-diag{border-radius:0 0 16px 16px;margin-top:0}
+
+/* плавный переход бирюзовой полосы под часами в светлый фон */
+body::before{height:calc(env(safe-area-inset-top) + 26px) !important;
+  background:linear-gradient(to bottom,rgba(246,249,250,0) 0,rgba(246,249,250,0) env(safe-area-inset-top),var(--bg) calc(env(safe-area-inset-top) + 26px)),linear-gradient(120deg,#0e5f76,#1488b2) !important;
+  -webkit-mask-image:none}
+body::before{background:
+  linear-gradient(to bottom,#0e5f76 0,#1278a0 env(safe-area-inset-top),rgba(18,120,160,.35) calc(env(safe-area-inset-top) + 10px),rgba(246,249,250,0) calc(env(safe-area-inset-top) + 26px)),
+  linear-gradient(to bottom,transparent env(safe-area-inset-top),var(--bg) calc(env(safe-area-inset-top) + 26px)) !important}
+.alga-admin{padding-top:calc(env(safe-area-inset-top) + 28px) !important}
+.alga-admin .seg{top:calc(env(safe-area-inset-top) + 22px) !important}
+.alga-modal .d-top{padding-top:calc(env(safe-area-inset-top) + 20px) !important;
+  background:linear-gradient(to bottom,#0e5f76 0,#1278a0 env(safe-area-inset-top),rgba(246,249,250,.92) calc(env(safe-area-inset-top) + 22px)) !important}
 </style>
 </body>
 </html>
