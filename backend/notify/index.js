@@ -111,12 +111,29 @@ async function pushAll(b) {
   const log = [];
   await Promise.allSettled(subs.map(async (row) => {
     const t0 = Date.now();
-    try { const r = await withTimeout(webpush.sendNotification(JSON.parse(row.subscription), payload, { TTL: 3600, urgency: 'high' }), 8000); log.push(`${row.email || '?'}:${r.statusCode}:${Date.now() - t0}ms`); }
-    catch (e) {
-      log.push(`${row.email || '?'}:ERR ${e.statusCode || ''} ${String(e.body || e.message).slice(0, 80)}:${Date.now() - t0}ms`);
-      if (e.statusCode === 404 || e.statusCode === 410) {
-        try { await ddb.send(new DeleteCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint } })); } catch (_) {}
-      } else { console.error('push', e.statusCode || e.message); }
+    let host = '?'; try { host = new URL(row.endpoint).host; } catch (_) {}
+    let lastErr = null;
+    // две попытки: сетевой сбой при первой не должен стоить заявки
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const r = await withTimeout(webpush.sendNotification(JSON.parse(row.subscription), payload, { TTL: 3600, urgency: 'high' }), 9000);
+        log.push(`${row.email || '?'}:${r.statusCode}:${Date.now() - t0}ms:${host}`);
+        if (row.fails) { try { await ddb.send(new UpdateCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint }, UpdateExpression: 'SET fails = :z', ExpressionAttributeValues: { ':z': 0 } })); } catch (_) {} }
+        return;
+      } catch (e) {
+        lastErr = e;
+        if (e.statusCode === 404 || e.statusCode === 410) break; // подписка точно мертва — повторять нечего
+      }
+    }
+    const e = lastErr || {};
+    log.push(`${row.email || '?'}:ERR ${e.statusCode || ''} ${String(e.body || e.message).slice(0, 80)}:${Date.now() - t0}ms:${host}`);
+    const fails = (+row.fails || 0) + 1;
+    // мёртвая подписка (404/410) или 3 неудачи подряд — удаляем; живой телефон переподпишется при открытии админки
+    if (e.statusCode === 404 || e.statusCode === 410 || fails >= 3) {
+      try { await ddb.send(new DeleteCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint } })); } catch (_) {}
+    } else {
+      try { await ddb.send(new UpdateCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint }, UpdateExpression: 'SET fails = :f', ExpressionAttributeValues: { ':f': fails } })); } catch (_) {}
+      console.error('push', e.statusCode || e.message);
     }
   }));
   try { await ddb.send(new UpdateCommand({ TableName: BOOKINGS_TABLE, Key: { id: b.id }, UpdateExpression: 'SET push_log = :l', ExpressionAttributeValues: { ':l': log.join(' | ') } })); } catch (e) { console.error('push_log', e.message); }
