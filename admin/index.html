@@ -586,8 +586,9 @@ async function enablePush(fresh) {
     const { key } = await api('vapid');
     if (sub && fresh) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-    await api('subscribe', { method: 'POST', body: { subscription: sub.toJSON() } });
+    const res = await api('subscribe', { method: 'POST', body: { subscription: sub.toJSON(), replace: !!fresh } });
     lsSet('alga_push_ok', String(Date.now())); lsSet('alga_push_err', '');
+    if (fresh) window._pushRemoved = res && typeof res.removed === 'number' ? res.removed : null;
   } catch (e) {
     console.error('push:', e); lsSet('alga_push_err', String(e && e.message || e).slice(0, 120));
   } finally { pushBusy = false; if (window.updPushDiag) window.updPushDiag(); }
@@ -1053,7 +1054,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214154937';
+const ALGA_BUILD = '20261214155708';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1194,7 +1195,8 @@ $('pushFix').addEventListener('click', async () => {
   const b = $('pushFix'); b.disabled = true; b.querySelector('small').textContent = 'Переподключаем…';
   if ('Notification' in window && Notification.permission !== 'granted') { try { await Notification.requestPermission(); } catch (e) {} }
   await enablePush(true);
-  b.disabled = false; b.querySelector('small').textContent = lsGet('alga_push_err') ? 'Не получилось, см. ошибку выше' : 'Готово, подписка обновлена';
+  b.disabled = false; const rm = window._pushRemoved;
+  b.querySelector('small').textContent = lsGet('alga_push_err') ? 'Не получилось, см. «Подробнее об уведомлениях»' : rm == null ? 'Готово, подписка обновлена' : rm > 0 ? 'Готово: подписка обновлена, старых удалено — ' + rm : 'Готово: подписка обновлена, старых не было';
   updBell();
 });
 

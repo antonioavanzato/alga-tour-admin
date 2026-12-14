@@ -7,7 +7,7 @@
  * Действия (?action=…):
  *   login     POST  {email,password}          → {token,email}
  *   vapid     GET                             → {key}
- *   subscribe POST  {subscription}            → {ok:true}
+ *   subscribe POST  {subscription, replace?}  → {ok:true, removed}  (replace:true — удалить старые подписки аккаунта)
  *   bookings  GET                             → {bookings:[…]}   (новые сверху)
  *   status    POST  {id,status}               → {ok:true}
  *   delete    POST  {id}                       → {ok:true}
@@ -117,7 +117,22 @@ async function subscribe(body, auth) {
     TableName: SUBS_TABLE,
     Item: { endpoint: sub.endpoint, subscription: JSON.stringify(sub), email: auth.email, created_ts: Date.now() },
   }));
-  return json(200, { ok: true });
+  // «Переподключить уведомления»: оставить у этого аккаунта только свежую подписку, старые (мёртвые) удалить
+  let removed = 0;
+  if (body.replace === true) {
+    const me = String(auth.email || '').toLowerCase();
+    let ExclusiveStartKey;
+    do {
+      const res = await ddb.send(new ScanCommand({ TableName: SUBS_TABLE, ExclusiveStartKey }));
+      for (const row of res.Items || []) {
+        if (String(row.email || '').toLowerCase() === me && row.endpoint !== sub.endpoint) {
+          try { await ddb.send(new DeleteCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint } })); removed++; } catch (e) { console.error('unsub', e.message); }
+        }
+      }
+      ExclusiveStartKey = res.LastEvaluatedKey;
+    } while (ExclusiveStartKey);
+  }
+  return json(200, { ok: true, removed });
 }
 
 // одноразовая инициализация таблиц Document API (защищено JWT_SECRET)
