@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
 <title>ALGA · Заявки</title>
-<meta name="theme-color" content="#f6f9fa">
+<meta name="theme-color" content="#1596c2" id="themeColor">
 <meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1054,7 +1054,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214155708';
+const ALGA_BUILD = '20261214160127';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1215,7 +1215,8 @@ $('pushFix').addEventListener('click', async () => {
 (function () {
   const sp = document.getElementById('splash'); if (!sp) return;
   const t0 = Date.now(); let gone = false;
-  const hide = () => { if (gone) return; gone = true; const wait = Math.max(0, 2200 - (Date.now() - t0)); setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, wait); };
+  const tc = document.getElementById('themeColor');
+  const hide = () => { if (gone) return; gone = true; const wait = Math.max(0, 2200 - (Date.now() - t0)); setTimeout(() => { sp.classList.add('out'); if (tc) tc.setAttribute('content', '#f6f9fa'); setTimeout(() => sp.remove(), 600); }, wait); };
   window.algaSplashDone = hide;
   setTimeout(hide, 4000);
   if (!authToken) hide(); // на экране входа — коротко
@@ -1521,7 +1522,7 @@ body.kb-open .alga-admin .tabbar{opacity:0;pointer-events:none;transform:transla
 
 /* встречающий экран (как в мини-приложении ALGA) */
 .alga-splash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  background:radial-gradient(120% 80% at 50% 0%,#1aa6d6 0%,#0e5f76 55%,#0a4150 100%);color:#fff;transition:opacity .55s ease,transform .55s ease}
+  background:radial-gradient(120% 80% at 50% 0%,#1596c2 0%,#0e5f76 55%,#0a4150 100%),#1596c2;color:#fff;transition:opacity .55s ease,transform .55s ease}
 .alga-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
 .alga-splash .sp-in{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(-4vh)}
 .alga-splash .sp-logo{width:96px;height:96px;color:#fff;filter:drop-shadow(0 6px 24px rgba(0,25,35,.45));animation:spBrin .8s cubic-bezier(.34,1.56,.64,1) .15s both}
