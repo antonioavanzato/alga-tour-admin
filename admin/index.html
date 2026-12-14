@@ -325,6 +325,12 @@ body{min-height:100vh;}
         <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17l5-5-5-5M21 12H9M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/></svg></span>
         <span class="set-tx"><b>Выйти из аккаунта</b></span>
       </button>
+      <div class="set-lbl">Диагностика уведомлений</div>
+      <div class="set-card set-diag" id="pushDiag"><span class="set-tx"><small>Проверяем…</small></span></div>
+      <button type="button" class="set-card set-row" id="pushFix">
+        <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg></span>
+        <span class="set-tx"><b>Переподключить уведомления</b><small>Если push перестали приходить</small></span>
+      </button>
       <div class="set-ver" id="setVer"></div>
     </div>
     <nav class="tabbar" id="tabbar">
@@ -552,15 +558,30 @@ const STATUS = {
   cancel:   { label:'Отменена',     cls:'st-cancel',   dot:'#c2453d' }
 };
 
-async function enablePush() {
+/* Подписка на push: проверяется при каждом открытии/разворачивании админки.
+   iOS может молча «протухнуть» подписку — тогда создаём новую и снова отдаём серверу. */
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+let pushBusy = false;
+async function enablePush(fresh) {
+  if (pushBusy) return; pushBusy = true;
   try {
     if (!('serviceWorker' in navigator) || !('PushManager' in window) || !authToken) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
     const reg = await navigator.serviceWorker.register('sw.js');
+    await navigator.serviceWorker.ready;
+    try { reg.update(); } catch (e) {}
+    let sub = await reg.pushManager.getSubscription();
     const { key } = await api('vapid');
-    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    if (sub && fresh) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
     await api('subscribe', { method: 'POST', body: { subscription: sub.toJSON() } });
-  } catch (e) { console.error('push:', e); }
+    lsSet('alga_push_ok', String(Date.now())); lsSet('alga_push_err', '');
+  } catch (e) {
+    console.error('push:', e); lsSet('alga_push_err', String(e && e.message || e).slice(0, 120));
+  } finally { pushBusy = false; if (window.updPushDiag) window.updPushDiag(); }
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && authToken) enablePush(); });
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.addEventListener('message', (e) => {
     if (e.data && e.data.type === 'alga-push') { beep(); refreshData(); }
@@ -932,7 +953,7 @@ function showView(v) {
   ['vList', 'vCal', 'vStats', 'vSet'].forEach((id) => $(id).classList.toggle('hidden', id !== v));
   [...$('tabbar').children].forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
-  if (v === 'vSet') updBell();
+  if (v === 'vSet') { updBell(); window.updPushDiag(); }
 }
 $('tabbar').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1019,7 +1040,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261202173029';
+const ALGA_BUILD = '20261214115704';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1101,6 +1122,59 @@ function setIconBadge(n) {
     if ('caches' in window) caches.open('alga-badge').then((c) => c.put('n', new Response(String(n)))).catch(() => {});
   } catch (e) {}
 }
+/* ── диагностика push ── */
+const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.floor(m / 60) + ' ч назад' : Math.floor(m / 1440) + ' дн назад'; };
+window.updPushDiag = async function () {
+  const box = $('pushDiag'); if (!box) return;
+  const rows = [];
+  const row = (k, v, cls) => rows.push(`<div class="dg-row"><span>${k}</span><b class="${cls || ''}">${v}</b></div>`);
+  const perm = !('Notification' in window) ? 'na' : Notification.permission;
+  const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  row('Админка на экране «Домой»', standalone ? 'да' : 'нет — push не придут', standalone ? 'ok' : 'bad');
+  row('Разрешение iPhone', perm === 'granted' ? 'разрешено' : perm === 'denied' ? 'запрещено' : perm === 'na' ? 'не поддерживается' : 'не выдано', perm === 'granted' ? 'ok' : 'bad');
+  let hasSub = false;
+  try { const reg = await navigator.serviceWorker.getRegistration('sw.js'); hasSub = !!(reg && await reg.pushManager.getSubscription()); } catch (e) {}
+  row('Подписка на этом телефоне', hasSub ? 'есть' : 'нет', hasSub ? 'ok' : 'bad');
+  const ok = +lsGet('alga_push_ok') || 0, err = lsGet('alga_push_err');
+  row('Подписка подтверждена сервером', ok ? ago(ok) : 'ни разу', ok ? 'ok' : 'bad');
+  if (err) row('Последняя ошибка', esc(err), 'bad');
+  /* по последним заявкам: дошёл ли push до этого аккаунта */
+  const me = (authEmail || '').toLowerCase();
+  const last = allBookings.filter((b) => b.created_ts).sort((a, b) => b.created_ts - a.created_ts).slice(0, 4);
+  const lines = last.map((b) => {
+    const log = String(b.push_log || ''); const age = Date.now() - b.created_ts;
+    let st, cls;
+    if (!b.push_done && !log) { st = age > 3 * 6e4 ? 'сервер не отправлял' : 'ждёт отправки'; cls = age > 3 * 6e4 ? 'bad' : ''; }
+    else if (!log) { st = 'нет подписок'; cls = 'bad'; }
+    else {
+      const mine = log.split(' | ').filter((x) => x.toLowerCase().startsWith(me + ':'));
+      if (!mine.length) { st = 'не на этот телефон'; cls = 'bad'; }
+      else if (mine.some((x) => /:20\d:/.test(x))) { st = 'доставлено'; cls = 'ok'; }
+      else { st = 'ошибка ' + esc((mine[0].split(':')[1] || '').trim()); cls = 'bad'; }
+    }
+    return `<div class="dg-row"><span>${esc(b.fio || '—')} · ${ago(b.created_ts)}</span><b class="${cls}">${st}</b></div>`;
+  }).join('');
+  box.innerHTML = rows.join('') + (lines ? `<div class="dg-sub">Push по последним заявкам</div>${lines}` : '');
+};
+$('pushFix').addEventListener('click', async () => {
+  const b = $('pushFix'); b.disabled = true; b.querySelector('small').textContent = 'Переподключаем…';
+  if ('Notification' in window && Notification.permission !== 'granted') { try { await Notification.requestPermission(); } catch (e) {} }
+  await enablePush(true);
+  b.disabled = false; b.querySelector('small').textContent = lsGet('alga_push_err') ? 'Не получилось, см. ошибку выше' : 'Готово, подписка обновлена';
+  updBell();
+});
+
+/* ── меню внизу на iPhone: прячем при клавиатуре и пересчитываем раскладку, когда она уходит ── */
+(function () {
+  const fixLayout = () => { requestAnimationFrame(() => { window.scrollTo(window.scrollX, window.scrollY); document.body.style.minHeight = '100.1vh'; requestAnimationFrame(() => { document.body.style.minHeight = ''; }); }); };
+  const isField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+  document.addEventListener('focusin', (e) => { if (isField(e.target)) document.body.classList.add('kb-open'); });
+  document.addEventListener('focusout', (e) => { if (isField(e.target)) setTimeout(() => { if (!isField(document.activeElement)) { document.body.classList.remove('kb-open'); fixLayout(); } }, 60); });
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!isField(document.activeElement)) { document.body.classList.remove('kb-open'); fixLayout(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { document.body.classList.remove('kb-open'); fixLayout(); } });
+  window.addEventListener('pageshow', fixLayout);
+  window.addEventListener('orientationchange', () => setTimeout(fixLayout, 300));
+})();
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false, busy = false;
@@ -1371,6 +1445,19 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:calc(env(safe
 .alga-admin .seg{box-shadow:0 10px 18px -14px rgba(16,48,58,.25)}
 /* QA: в открытой заявке уведомление ниже, над краем экрана */
 .alga-modal-overlay.show ~ .alga-toast{bottom:calc(env(safe-area-inset-bottom) + 18px)}
+
+/* меню прячется, пока открыта клавиатура */
+body.kb-open .alga-admin .tabbar{opacity:0;pointer-events:none;transform:translateX(-50%) translateY(30px)}
+.alga-admin .tabbar{transition:opacity .2s,transform .25s}
+/* диагностика уведомлений */
+.alga-admin .set-diag{display:block;padding:10px 16px}
+.alga-admin .dg-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eef2f4;font-size:13px}
+.alga-admin .dg-row:last-child{border-bottom:0}
+.alga-admin .dg-row span{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alga-admin .dg-row b{flex:none;font-weight:700;color:var(--ink);text-align:right}
+.alga-admin .dg-row b.ok{color:#0f9d63}.alga-admin .dg-row b.bad{color:#d93a40}
+.alga-admin .dg-sub{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:12px 0 2px}
+.alga-admin #pushFix{margin-top:10px}
 </style>
 </body>
 </html>
