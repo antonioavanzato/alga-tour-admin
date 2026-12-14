@@ -264,6 +264,8 @@ body{min-height:100vh;}
         </div>
         <h2>С возвращением</h2>
         <p>Войдите, чтобы видеть заявки в реальном времени</p>
+        <button type="button" class="pk-login hidden" id="pkLoginBtn"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg><span>Войти по Face ID</span></button>
+        <div class="pk-or hidden" id="pkOr"><span>или по почте</span></div>
         <label for="adminEmail">Email</label>
         <div class="field">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2.5" stroke="#aab8bd" stroke-width="1.8"/><path d="m4 7 8 6 8-6" stroke="#aab8bd" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -306,6 +308,11 @@ body{min-height:100vh;}
       <div class="set-card ps-card" id="pushSummary"><span class="ps-ic"></span><span class="set-tx"><b>Проверяем уведомления…</b></span></div>
       <div class="set-card set-me"><span class="set-ava" id="setAva">К</span><span><b id="setName">—</b><small id="setMail"></small></span></div>
 
+      <button type="button" class="set-card set-row pk-set hidden" id="pkSet">
+        <span class="set-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1"/><path d="M9.5 15.5a3.5 3.5 0 0 0 5 0"/></svg></span>
+        <span class="set-tx"><b>Вход по Face ID</b><small id="pkState">Включить, чтобы входить без пароля</small></span>
+        <span class="set-sw" aria-hidden="true"><i></i></span>
+      </button>
       <div class="set-card set-db"><span class="set-ic" id="setDbSlot"></span><span class="set-tx"><b>База заявок</b><small id="dbState">Подключаемся…</small></span></div>
 
       <div class="set-lbl">Уведомления</div>
@@ -967,7 +974,7 @@ function showView(v) {
   ['vList', 'vCal', 'vStats', 'vSet'].forEach((id) => $(id).classList.toggle('hidden', id !== v));
   [...$('tabbar').children].forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   window.scrollTo(0, 0);
-  if (v === 'vSet') { updBell(); window.updPushDiag(); }
+  if (v === 'vSet') { updBell(); window.updPushDiag(); if (typeof updPk === 'function') updPk(); }
 }
 $('tabbar').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1054,7 +1061,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214161955';
+const ALGA_BUILD = '20261214162528';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1225,6 +1232,52 @@ $('pushFix').addEventListener('click', async () => {
   setTimeout(hide, 4000);
   if (!authToken) hide(); // на экране входа — коротко
 })();
+
+/* ── вход по Face ID (passkey) ── */
+const pkOk = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+const b64uEnc = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const b64uDec = (s) => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - String(s).length % 4) % 4)), (c) => c.charCodeAt(0));
+function updPk() {
+  if (!pkOk) return;
+  const on = !!lsGet('alga_pk_' + (authEmail || ''));
+  $('pkSet').classList.toggle('on', on);
+  $('pkState').textContent = on ? 'Включён: входите взглядом, без пароля' : 'Включить, чтобы входить без пароля';
+}
+if (pkOk) { $('pkLoginBtn').classList.remove('hidden'); $('pkOr').classList.remove('hidden'); $('pkSet').classList.remove('hidden'); updPk(); }
+$('pkSet').addEventListener('click', async () => {
+  const st = $('pkState'), b = $('pkSet');
+  if (b.disabled) return; b.disabled = true; st.textContent = 'Подтвердите Face ID…';
+  try {
+    const r = await api('pk_reg_begin', { method: 'POST' });
+    const cred = await navigator.credentials.create({ publicKey: {
+      challenge: b64uDec(r.challenge), rp: { name: 'ALGA', id: r.rpId },
+      user: { id: b64uDec(r.userId), name: r.email, displayName: ($('setName').textContent || r.email) + ' · ALGA' },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'required', requireResidentKey: true, userVerification: 'required' },
+      timeout: 60000, attestation: 'none' } });
+    const resp = cred.response;
+    if (!resp.getPublicKey || !resp.getAuthenticatorData) throw new Error('Обновите iOS, чтобы включить вход по Face ID');
+    await api('pk_reg_finish', { method: 'POST', body: { token: r.token, id: cred.id, clientDataJSON: b64uEnc(resp.clientDataJSON),
+      authenticatorData: b64uEnc(resp.getAuthenticatorData()), publicKey: b64uEnc(resp.getPublicKey()), alg: resp.getPublicKeyAlgorithm() } });
+    lsSet('alga_pk_' + authEmail, '1'); updPk(); toast('Вход по Face ID включён');
+  } catch (e) {
+    updPk();
+    if (e && e.name === 'NotAllowedError') toast('Отменено'); else toast(e && e.message && !/^api/.test(e.message) ? e.message : 'Не получилось включить. Попробуйте ещё раз', null, null, 4000);
+  } finally { b.disabled = false; }
+});
+$('pkLoginBtn').addEventListener('click', async () => {
+  const b = $('pkLoginBtn'); if (b.disabled) return; b.disabled = true; $('loginErr').textContent = '';
+  try {
+    try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (e) {}
+    const r = await api('pk_login_begin', { method: 'POST' });
+    const a = await navigator.credentials.get({ publicKey: { challenge: b64uDec(r.challenge), rpId: r.rpId, userVerification: 'required', timeout: 60000 } });
+    const res = await api('pk_login', { method: 'POST', body: { token: r.token, id: a.id, clientDataJSON: b64uEnc(a.response.clientDataJSON),
+      authenticatorData: b64uEnc(a.response.authenticatorData), signature: b64uEnc(a.response.signature) } });
+    setAuth(res.token, res.email); lsSet('alga_pk_' + res.email, '1'); showPanel();
+  } catch (e) {
+    $('loginErr').textContent = e && e.name === 'NotAllowedError' ? '' : 'Не удалось войти по Face ID. Войдите по почте и включите Face ID в Настройках';
+  } finally { b.disabled = false; }
+});
 
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
@@ -1562,6 +1615,16 @@ body::before{background:
 .alga-admin .seg{top:calc(env(safe-area-inset-top) + 22px) !important}
 .alga-modal .d-top{padding-top:calc(env(safe-area-inset-top) + 20px) !important;
   background:linear-gradient(to bottom,#0e5f76 0,#1278a0 env(safe-area-inset-top),rgba(246,249,250,.92) calc(env(safe-area-inset-top) + 22px)) !important}
+
+/* вход по Face ID */
+.alga-admin .pk-login{width:100%;height:56px;border-radius:999px;border:1.5px solid #cfe3ea;background:#fff;color:var(--teal);font:inherit;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;margin:4px 0 18px;-webkit-tap-highlight-color:transparent;transition:transform .15s,background .2s}
+.alga-admin .pk-login:active{transform:scale(.97);background:#eef7fa}
+.alga-admin .pk-login:disabled{opacity:.6}
+.alga-admin .pk-or{display:flex;align-items:center;gap:12px;color:var(--faint);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0 0 16px}
+.alga-admin .pk-or::before,.alga-admin .pk-or::after{content:"";flex:1;height:1px;background:#e3eaec}
+.alga-admin .pk-set{margin-bottom:10px}
+.alga-admin #pkSet.on .set-sw{background:#0f9d63}
+.alga-admin #pkSet.on .set-sw i{transform:translateX(18px)}
 </style>
 </body>
 </html>
