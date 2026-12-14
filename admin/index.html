@@ -326,8 +326,10 @@ body{min-height:100vh;}
         <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17l5-5-5-5M21 12H9M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h4"/></svg></span>
         <span class="set-tx"><b>Выйти из аккаунта</b></span>
       </button>
-      <div class="set-lbl">Диагностика уведомлений</div>
-      <div class="set-card set-diag" id="pushDiag"><span class="set-tx"><small>Проверяем…</small></span></div>
+      <details class="dg-more" id="dgMore">
+        <summary>Подробнее об уведомлениях<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+        <div class="set-card set-diag" id="pushDiag"><span class="set-tx"><small>Проверяем…</small></span></div>
+      </details>
       <button type="button" class="set-card set-row" id="pushFix">
         <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg></span>
         <span class="set-tx"><b>Переподключить уведомления</b><small>Если push перестали приходить</small></span>
@@ -343,6 +345,14 @@ body{min-height:100vh;}
   </div>
 </div>
 
+<div class="alga-splash" id="splash" aria-hidden="true">
+  <div class="sp-in">
+    <svg class="sp-logo" viewBox="40 40 432 432"><path d="M225 448C153 437 94 387 71 318C33 204 112 85 228 82C242 82 245 82 240 83C216 86 201 90 184 98C41 166 70 381 226 403C311 416 396 350 397 271C397 266 397 266 398 268C400 275 397 299 392 313C366 390 280 432 198 406C131 385 85 326 81 252C80 238 80 238 81 254C84 394 250 469 358 379C438 311 434 182 348 125C336 117 336 117 343 121C410 154 441 244 412 319C375 416 262 459 168 412C162 410 158 408 160 409C187 430 250 441 291 432C467 394 495 160 334 82C322 76 324 76 337 82C430 120 475 229 438 327C405 411 315 462 225 448ZM273 284C240 277 240 230 273 221C280 219 292 219 299 220C304 222 304 222 302 228C301 233 300 233 298 233C278 228 264 236 264 252C264 265 273 274 286 273C294 272 295 259 287 259C282 259 282 259 282 253C282 247 282 247 294 247L306 247L306 264C306 282 306 282 300 283C294 284 279 285 273 284ZM139 284C139 284 143 269 149 252L159 220L168 219C179 219 177 216 188 251C193 268 197 282 198 283C198 284 196 284 190 284C182 284 182 284 180 277C179 273 178 270 178 269C178 268 175 268 168 268C158 268 158 268 156 276C154 284 154 284 147 284C142 284 139 284 139 284ZM207 252L208 220L214 220L222 220L222 246L222 272L235 272C247 272 247 272 247 278C247 284 247 284 227 284L207 284L207 252ZM318 270C320 262 324 248 327 238C333 218 332 219 343 219L352 220L362 251C368 268 372 283 372 283C372 284 368 284 364 284C356 284 356 284 354 276C352 268 352 268 342 268C333 268 333 268 331 275C330 279 329 282 329 283C329 284 326 284 321 284L313 284L318 270ZM175 256C175 256 174 252 173 248C171 243 170 237 169 235C168 231 168 231 165 242C163 248 162 254 161 255C161 257 161 257 168 257C172 257 175 257 175 256ZM349 256C349 256 348 250 346 244C343 233 341 229 341 234C341 235 340 240 338 246C337 251 336 256 336 256C337 257 349 257 349 256ZM424 214C421 184 408 153 388 128C384 123 382 120 383 122C406 141 427 191 425 217C425 220 424 219 424 214ZM383 134C364 106 322 80 282 73C273 71 273 71 278 72C309 74 343 90 365 111C375 120 387 136 385 136C384 136 384 135 383 134Z" fill="currentColor"/></svg>
+    <div class="sp-name">ALGA</div>
+    <div class="sp-sub">Панель заявок</div>
+  </div>
+  <div class="sp-dots"><i></i><i></i><i></i></div>
+</div>
 <div class="alga-modal-overlay" id="modalOverlay"><div class="alga-modal" id="modalBox"></div></div>
 <div class="alga-ptr" id="ptr" aria-live="polite">
   <span class="ptr-ic"><svg viewBox="0 0 24 24" class="ptr-ring"><circle cx="12" cy="12" r="9" class="tr"/><circle cx="12" cy="12" r="9" class="pr" id="ptrPr"/></svg><svg viewBox="0 0 24 24" class="ptr-ok"><path d="m6.5 12.5 3.5 3.5 7.5-8"/></svg></span>
@@ -669,6 +679,7 @@ async function loadBookings() {
   knownIds = new Set(bookings.map((b) => b.id));
   allBookings = bookings; byId = {}; allBookings.forEach((b) => byId[b.id] = b);
   render();
+  if (window.algaSplashDone) window.algaSplashDone();
 }
 function startPolling() {
   loadBookings().catch((e) => {
@@ -1042,7 +1053,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214154049';
+const ALGA_BUILD = '20261214154937';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1198,6 +1209,16 @@ $('pushFix').addEventListener('click', async () => {
   window.addEventListener('pageshow', fixLayout);
   window.addEventListener('orientationchange', () => setTimeout(fixLayout, 300));
 })();
+/* ── встречающий экран: показывается при запуске, уходит, когда заявки загружены (не раньше 2,2 с и не позже 4 с) ── */
+(function () {
+  const sp = document.getElementById('splash'); if (!sp) return;
+  const t0 = Date.now(); let gone = false;
+  const hide = () => { if (gone) return; gone = true; const wait = Math.max(0, 2200 - (Date.now() - t0)); setTimeout(() => { sp.classList.add('out'); setTimeout(() => sp.remove(), 600); }, wait); };
+  window.algaSplashDone = hide;
+  setTimeout(hide, 4000);
+  if (!authToken) hide(); // на экране входа — коротко
+})();
+
 function refreshData() { if (authToken) loadBookings().catch(console.error); }
 (function () {
   let ptrStart = null, ptrPulling = false, busy = false;
@@ -1495,6 +1516,32 @@ body.kb-open .alga-admin .tabbar{opacity:0;pointer-events:none;transform:transla
 .alga-admin .ps-card.warn .ps-ic{background:#e0a030}
 .alga-admin .ps-card.warn b{color:#9a6a12}
 .alga-admin .ps-card .ps-do{color:var(--ink);font-weight:600;margin-top:4px}
+
+/* встречающий экран (как в мини-приложении ALGA) */
+.alga-splash{position:fixed;inset:0;z-index:20000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(120% 80% at 50% 0%,#1aa6d6 0%,#0e5f76 55%,#0a4150 100%);color:#fff;transition:opacity .55s ease,transform .55s ease}
+.alga-splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+.alga-splash .sp-in{display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(-4vh)}
+.alga-splash .sp-logo{width:96px;height:96px;color:#fff;filter:drop-shadow(0 6px 24px rgba(0,25,35,.45));animation:spBrin .8s cubic-bezier(.34,1.56,.64,1) .15s both}
+.alga-splash .sp-name{font:600 30px/1 "AlgaJost","Jost",sans-serif;letter-spacing:.32em;padding-left:.32em;overflow:hidden;animation:spName .9s cubic-bezier(.16,1,.3,1) .65s both}
+.alga-splash .sp-sub{font:600 11px/1 "AlgaManrope",sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:.8;display:flex;align-items:center;gap:10px;animation:spUp .6s cubic-bezier(.2,.8,.2,1) 1.05s both}
+.alga-splash .sp-sub::before,.alga-splash .sp-sub::after{content:"";width:18px;height:1.5px;background:rgba(255,255,255,.6)}
+.alga-splash .sp-dots{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 48px);display:flex;gap:7px;animation:spUp .5s ease 1.2s both}
+.alga-splash .sp-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.85);animation:spDot 1s ease-in-out infinite}
+.alga-splash .sp-dots i:nth-child(2){animation-delay:.15s}.alga-splash .sp-dots i:nth-child(3){animation-delay:.3s}
+@keyframes spBrin{from{transform:scale(.4) rotate(-90deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes spName{from{transform:translateY(12px);opacity:0;filter:blur(6px)}60%{opacity:1}to{transform:none;opacity:1;filter:none}}
+@keyframes spUp{from{opacity:0;transform:translateY(10px)}to{opacity:.8;transform:none}}
+@keyframes spDot{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:1;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.alga-splash *{animation:none !important}}
+/* «Подробнее» под сводкой уведомлений */
+.alga-admin .dg-more{margin-top:14px}
+.alga-admin .dg-more summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-radius:16px;background:#fff;border:1px solid #e8eef0;font-weight:700;font-size:14px;color:var(--muted);-webkit-tap-highlight-color:transparent}
+.alga-admin .dg-more summary::-webkit-details-marker{display:none}
+.alga-admin .dg-more summary svg{transition:transform .2s}
+.alga-admin .dg-more[open] summary svg{transform:rotate(180deg)}
+.alga-admin .dg-more[open] summary{border-radius:16px 16px 0 0;border-bottom:0}
+.alga-admin .dg-more .set-diag{border-radius:0 0 16px 16px;margin-top:0}
 </style>
 </body>
 </html>
