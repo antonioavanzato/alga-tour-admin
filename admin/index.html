@@ -303,6 +303,7 @@ body{min-height:100vh;}
     <div id="vStats" class="hidden"></div>
     <div id="vSet" class="hidden">
       <h2 class="set-h">Настройки</h2>
+      <div class="set-card ps-card" id="pushSummary"><span class="ps-ic"></span><span class="set-tx"><b>Проверяем уведомления…</b></span></div>
       <div class="set-card set-me"><span class="set-ava" id="setAva">К</span><span><b id="setName">—</b><small id="setMail"></small></span></div>
 
       <div class="set-card set-db"><span class="set-ic" id="setDbSlot"></span><span class="set-tx"><b>База заявок</b><small id="dbState">Подключаемся…</small></span></div>
@@ -787,6 +788,7 @@ function render() {
   window._prevNew = nNew;
   setIconBadge(nNew);
   renderCal(live); renderStats(live);
+  if (typeof curView !== 'undefined' && curView === 'vSet' && window.updPushDiag) window.updPushDiag();
   const term = $('searchInput').value.trim().toLowerCase();
   const typed = live.filter((b) => !curType || (b.service_type || 'excursion') === curType);
   const cnt = (s) => typed.filter((b) => (b.status || 'new') === s).length;
@@ -1040,7 +1042,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261214115704';
+const ALGA_BUILD = '20261214154049';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1126,14 +1128,17 @@ function setIconBadge(n) {
 const ago = (t) => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'только что' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.floor(m / 60) + ' ч назад' : Math.floor(m / 1440) + ' дн назад'; };
 window.updPushDiag = async function () {
   const box = $('pushDiag'); if (!box) return;
-  const rows = [];
+  const rows = [], probs = [];
   const row = (k, v, cls) => rows.push(`<div class="dg-row"><span>${k}</span><b class="${cls || ''}">${v}</b></div>`);
   const perm = !('Notification' in window) ? 'na' : Notification.permission;
   const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+  if (!standalone) probs.push(['Админка открыта не с экрана «Домой»', 'Safari → «Поделиться» → «На экран Домой», дальше открывать только с иконки']);
+  if (perm !== 'granted') probs.push(['Уведомления не разрешены', 'Включите тумблер «Уведомления о заявках» выше, а если не помогает — Настройки iPhone → Уведомления → ALGA']);
   row('Админка на экране «Домой»', standalone ? 'да' : 'нет — push не придут', standalone ? 'ok' : 'bad');
   row('Разрешение iPhone', perm === 'granted' ? 'разрешено' : perm === 'denied' ? 'запрещено' : perm === 'na' ? 'не поддерживается' : 'не выдано', perm === 'granted' ? 'ok' : 'bad');
   let hasSub = false;
   try { const reg = await navigator.serviceWorker.getRegistration('sw.js'); hasSub = !!(reg && await reg.pushManager.getSubscription()); } catch (e) {}
+  if (perm === 'granted' && !hasSub) probs.push(['Нет подписки на push', 'Нажмите «Переподключить уведомления» внизу']);
   row('Подписка на этом телефоне', hasSub ? 'есть' : 'нет', hasSub ? 'ok' : 'bad');
   const ok = +lsGet('alga_push_ok') || 0, err = lsGet('alga_push_err');
   row('Подписка подтверждена сервером', ok ? ago(ok) : 'ни разу', ok ? 'ok' : 'bad');
@@ -1154,6 +1159,24 @@ window.updPushDiag = async function () {
     }
     return `<div class="dg-row"><span>${esc(b.fio || '—')} · ${ago(b.created_ts)}</span><b class="${cls}">${st}</b></div>`;
   }).join('');
+  const lastMine = last.find((b) => b.push_log); window._psWarn = false;
+  if (lastMine) {
+    const mine = String(lastMine.push_log).split(' | ').filter((x) => x.toLowerCase().startsWith(me + ':'));
+    const okd = mine.some((x) => /:20\d:/.test(x));
+    if (!okd && (+lsGet('alga_push_ok') || 0) >= lastMine.created_ts) window._psWarn = true;
+    else window._psWarn = false;
+    if (!okd && (+lsGet('alga_push_ok') || 0) < lastMine.created_ts) probs.push(['Последний push не дошёл до этого телефона', mine.length ? 'Сервер получил ' + esc((mine[0].split(':')[1] || 'ошибку').trim()) + '. Нажмите «Переподключить уведомления»' : 'Нажмите «Переподключить уведомления»']);
+  }
+  const sm = $('pushSummary');
+  if (sm) {
+    const warn = !probs.length && window._psWarn;
+    sm.classList.toggle('bad', probs.length > 0); sm.classList.toggle('good', !probs.length && !warn); sm.classList.toggle('warn', warn);
+    sm.innerHTML = warn
+      ? `<span class="ps-ic">…</span><span class="set-tx"><b>Подписка обновлена, ждём проверку</b><small>Последний push до этого телефона не дошёл, но после этого подписка пересоздана</small><small class="ps-do">Отправьте тестовую заявку: через 2–3 минуты здесь станет зелёным, если push дошёл</small></span>`
+      : probs.length
+      ? `<span class="ps-ic">!</span><span class="set-tx"><b>Push могут не приходить</b><small>${esc(probs[0][0])}</small><small class="ps-do">${probs[0][1]}</small></span>`
+      : `<span class="ps-ic">✓</span><span class="set-tx"><b>Уведомления работают</b><small>Телефон подписан, сервер подтвердил ${ok ? ago(ok) : ''}. Новые заявки придут push-уведомлением</small></span>`;
+  }
   box.innerHTML = rows.join('') + (lines ? `<div class="dg-sub">Push по последним заявкам</div>${lines}` : '');
 };
 $('pushFix').addEventListener('click', async () => {
@@ -1458,6 +1481,20 @@ body.kb-open .alga-admin .tabbar{opacity:0;pointer-events:none;transform:transla
 .alga-admin .dg-row b.ok{color:#0f9d63}.alga-admin .dg-row b.bad{color:#d93a40}
 .alga-admin .dg-sub{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin:12px 0 2px}
 .alga-admin #pushFix{margin-top:10px}
+
+/* сводка уведомлений наверху настроек */
+.alga-admin .ps-card{align-items:flex-start;margin-bottom:10px}
+.alga-admin .ps-ic{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px;color:#fff;background:#c9d5d9}
+.alga-admin .ps-card.good{background:#effaf4;border-color:#cdeedb}
+.alga-admin .ps-card.good .ps-ic{background:#0f9d63}
+.alga-admin .ps-card.good b{color:#0b7a4c}
+.alga-admin .ps-card.bad{background:#fff3f2;border-color:#f6d3d0}
+.alga-admin .ps-card.bad .ps-ic{background:#e5484d}
+.alga-admin .ps-card.bad b{color:#c2453d}
+.alga-admin .ps-card.warn{background:#fff9ec;border-color:#f3e2b8}
+.alga-admin .ps-card.warn .ps-ic{background:#e0a030}
+.alga-admin .ps-card.warn b{color:#9a6a12}
+.alga-admin .ps-card .ps-do{color:var(--ink);font-weight:600;margin-top:4px}
 </style>
 </body>
 </html>
