@@ -727,7 +727,7 @@ function askClose(){if(AQ)AQ.ctl.close()}
 function aqIsOpen(){return !!(AQ&&AQ.ctl.isOpen())}
 /* плавающая кнопка «Вопрос» */
 function aqFabSync(){var f=document.getElementById('aqfab');if(!f)return;var on=document.querySelector('.v.on'),id=on?on.id:'home';
- var ok=/^(home|list|pres)$/.test(id)&&!(AQ&&!AQ.w.hidden);f.classList.toggle('off',!ok)}
+ var ok=/^(home|list)$/.test(id)&&!(AQ&&!AQ.w.hidden);f.classList.toggle('off',!ok)}
 document.addEventListener('DOMContentLoaded',function(){var f=document.createElement('button');f.type='button';f.id='aqfab';f.className='aqfab off';f.setAttribute('aria-label',aqTx('Задать вопрос','Ask a question'));
  f.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span>'+aqTx('Вопрос','Ask')+'</span>';f.onclick=function(){try{aqTg().HapticFeedback.impactOccurred('light')}catch(e){}askOpen()};document.body.appendChild(f);
  new MutationObserver(aqFabSync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});setTimeout(aqFabSync,400)});
