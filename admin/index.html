@@ -1070,7 +1070,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229151702';
+const ALGA_BUILD = '20261229154318';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1805,6 +1805,13 @@ html body .alga-admin .list{gap:10px!important}
 html body .alga-admin .row{background:#f4f8fa!important;border:0!important;border-radius:18px!important;padding:16px 16px 16px 34px!important}
 html body .alga-admin .row .rail{left:16px!important;top:25px!important}
 html body .alga-admin .list-head{margin-bottom:10px!important}
+/* вкладки статусов на светлых плашках, как заявки */
+html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:4px 0 8px!important}
+html body .alga-admin .seg button{flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0;padding:10px 2px 9px!important;border:0!important;border-radius:16px!important;background:#f4f8fa!important;font-size:12.5px!important;white-space:nowrap;color:#5f7d87!important}
+html body .alga-admin .seg button b{font-family:var(--head)!important;font-size:19px!important;font-weight:600!important;line-height:1.1;color:#5f7d87!important;transform:none}
+html body .alga-admin .seg button.on{background:#d8ecf3!important;color:#0e4f62!important}
+html body .alga-admin .seg button.on b{color:#0e4f62!important}
+html body .alga-admin .seg button.hot b{color:#e5484d!important}
 /* список мягко растворяется под нижним меню */
 .tb-fade{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);z-index:49;pointer-events:none;background:linear-gradient(to top,#fff 0,rgba(255,255,255,.8) 45%,rgba(255,255,255,0) 100%)}
 .tb-fade i{position:absolute;inset:0;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to top,#000 55%,transparent 88%);mask-image:linear-gradient(to top,#000 55%,transparent 88%)}
