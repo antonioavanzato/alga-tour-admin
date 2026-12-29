@@ -1133,7 +1133,7 @@ $('vStats').addEventListener('click', (e) => {
 });
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229163513';
+const ALGA_BUILD = '20261229165145';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1767,7 +1767,7 @@ body::before{background:
 document.addEventListener('click',function(e){try{if(navigator.vibrate&&e.isTrusted&&e.target.closest&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))navigator.vibrate(10)}catch(err){}},true);
 (function(){try{
   if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
-  var SEL='#tabbar button,#seg button,#vCal [data-nav],#vCal [data-today],#syncBtn,#bellBtn,#pkSet,#pushFix,#logoutBtn,.d-back,#copyPhone,#dSt button,#delBtn,#vStats [data-per],#vStats .dn-l button';
+  var SEL='#tabbar button,#seg button,#vCal [data-nav],#vCal [data-today],#syncBtn,#bellBtn,#pkSet,#pushFix,#logoutBtn,.d-back,#copyPhone,#dSt button,#delBtn,#vStats [data-per]'; /* строки статистики не включать: переключатель перехватывает палец и мешает прокрутке */
   function place(){try{document.querySelectorAll(SEL).forEach(function(b){
     var i=b._hs;if(!b.offsetWidth||!b.offsetParent){if(i)i.remove();return}
     if(!i){i=b._hs=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hap-sw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');
