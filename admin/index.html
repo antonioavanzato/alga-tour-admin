@@ -1133,7 +1133,7 @@ $('vStats').addEventListener('click', (e) => {
 });
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229165145';
+const ALGA_BUILD = '20261229165508';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1895,7 +1895,7 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 @keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
 /* дата слева, поиск справа */
-.lh{position:relative;--h:36px;height:40px;margin-bottom:14px}
+.lh{position:relative;--h:36px;height:40px;margin-bottom:9px}
 .ld{position:absolute;left:0;top:0;height:40px;display:flex;align-items:center;gap:9px;color:#0e2f3a;transform-origin:0 50%;transition:opacity .22s ease .1s,transform .42s cubic-bezier(.3,1,.4,1)}
 .ld-n{display:flex;font:400 36px/var(--h) var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .ld-n span{display:block;height:var(--h);overflow:hidden}.ld-n i{display:block;font-style:normal;background:linear-gradient(160deg,#0e5f76 15%,#1a9fd0 85%) 0 0/100% var(--h);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(calc(var(--d)*-1*var(--h)));animation:ldRoll .9s cubic-bezier(.2,.9,.25,1) calc(var(--i)*.09s) backwards}
@@ -1943,7 +1943,7 @@ html body .alga-admin .top{display:none!important}
 @media(max-width:350px){.d-stat button{font-size:11.5px;padding:0 3px}.d-stat .cur svg{display:none}}
 #dPill:empty{display:none}
 /* вкладки статусов на светлых плашках, как заявки */
-html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:10px 0 8px!important}
+html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:17px 0 8px!important}
 html body .alga-admin .seg button{flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0;padding:10px 2px 9px!important;border:0!important;border-radius:16px!important;background:#f4f8fa!important;font-size:12.5px!important;white-space:nowrap;color:#5f7d87!important}
 html body .alga-admin .seg button b{font-family:var(--head)!important;font-size:19px!important;font-weight:600!important;line-height:1.1;color:#5f7d87!important;transform:none}
 html body .alga-admin .seg button.on{background:#d8ecf3!important;color:#0e4f62!important}
