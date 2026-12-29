@@ -1080,7 +1080,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229155010';
+const ALGA_BUILD = '20261229155556';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1827,15 +1827,15 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
 /* пилюля внутри заявки */
 .alga-modal{display:flex!important;flex-direction:column;padding-bottom:0!important}.alga-modal>*{flex:none}
-.d-navw{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:26px 14px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none;background:linear-gradient(to top,#fff 30%,rgba(255,255,255,0))}
-.d-nav{position:relative;pointer-events:auto;display:flex;align-items:center;max-width:440px;margin:0 auto;padding:5px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(228,243,249,.7));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(14,95,118,.06),0 12px 30px -12px rgba(16,48,58,.35)}
-.d-nav button{flex:1 1 auto;min-width:0;height:52px;padding:0 4px;border:0;border-radius:21px;background:none;color:#5f7d87;font:600 10.5px/1 var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
-.d-nav button:active{transform:scale(.94)}.d-nav svg{width:22px;height:22px;overflow:visible}
+.d-navw{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:12px 24px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none;background:linear-gradient(to top,#fff 55%,rgba(255,255,255,0))}
+.d-nav{position:relative;pointer-events:auto;display:flex;align-items:center;max-width:380px;margin:0 auto;padding:3px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(228,243,249,.7));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(14,95,118,.06),0 12px 30px -12px rgba(16,48,58,.35)}
+.d-nav button{flex:1 1 auto;min-width:0;height:42px;padding:0 3px;border:0;border-radius:20px;background:none;color:#5f7d87;font:600 9.8px/1 var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
+.d-nav button:active{transform:scale(.94)}.d-nav svg{width:19px;height:19px;overflow:visible}
 .d-nav .cur{background:rgba(255,255,255,.92);box-shadow:0 2px 10px -3px rgba(10,65,80,.28)}
 .d-nav .cur[data-st=new]{color:#c27a14}.d-nav .cur[data-st=progress]{color:#0f7fa6}.d-nav .cur[data-st=done]{color:#178a55}.d-nav .cur[data-st=cancel],.d-nav #delBtn{color:#c9483f}
 .d-nav .d-sep{flex:none;width:1px;height:26px;margin:0 3px;background:rgba(14,95,118,.16)}
-@media(max-width:350px){.d-navw{padding-left:8px;padding-right:8px}.d-nav button{font-size:9.4px;padding:0 2px}}
-.alga-modal-overlay.show ~ .alga-toast{bottom:calc(env(safe-area-inset-bottom) + 92px)!important}
+@media(max-width:350px){.d-navw{padding-left:12px;padding-right:12px}.d-nav button{font-size:9.4px;padding:0 2px}}
+.alga-modal-overlay.show ~ .alga-toast{bottom:calc(env(safe-area-inset-bottom) + 78px)!important}
 /* вкладки статусов на светлых плашках, как заявки */
 html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:10px 0 8px!important}
 html body .alga-admin .seg button{flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0;padding:10px 2px 9px!important;border:0!important;border-radius:16px!important;background:#f4f8fa!important;font-size:12.5px!important;white-space:nowrap;color:#5f7d87!important}
