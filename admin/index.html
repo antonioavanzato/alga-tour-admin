@@ -343,6 +343,7 @@ body{min-height:100vh;}
       </button>
       <div class="set-ver" id="setVer"></div>
     </div>
+    <div class="tb-fade" aria-hidden="true"><i></i><i></i></div>
     <nav class="tabbar" id="tabbar">
       <button type="button" class="on" data-v="vList" aria-label="Заявки" title="Заявки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="ia-l ia-1" pathLength="1" d="M8 6h13"/><circle class="ia-d ia-1" cx="3.5" cy="6" r="1" fill="currentColor"/><path class="ia-l ia-2" pathLength="1" d="M8 12h13"/><circle class="ia-d ia-2" cx="3.5" cy="12" r="1" fill="currentColor"/><path class="ia-l ia-3" pathLength="1" d="M8 18h13"/><circle class="ia-d ia-3" cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span class="tb-l">Заявки</span><i class="tb-badge" id="tbBadge"></i></button>
       <button type="button" data-v="vCal" aria-label="Календарь" title="Календарь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9h18"/><path class="ia-r" d="M8 2.5v3.5M16 2.5v3.5"/><text id="calDay" x="12" y="18.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="800" font-family="Manrope,-apple-system,sans-serif">1</text></svg><span class="tb-l">Календарь</span></button>
@@ -572,7 +573,7 @@ const overlay = $('modalOverlay'), modalBox = $('modalBox'), ptr = $('ptr');
 document.body.appendChild(overlay);
 document.body.appendChild(ptr);
 
-const TYPE_LABEL = { excursion:'Экскурсия', resort:'Резорт', hotel:'Отель', author:'Авторский тур', diving:'Дайвинг', sport:'Активный спорт' };
+const TYPE_LABEL = { excursion:'Экскурсия', resort:'Резорт', hotel:'Отель', author:'Авторский тур', diving:'Дайвинг', sport:'Активный спорт', vip:'VIP' };
 const STATUS = {
   new:      { label:'Новая',        cls:'st-new',      dot:'#e0a03a' },
   progress: { label:'В работе',     cls:'st-progress', dot:'#2bbdee' },
@@ -687,6 +688,8 @@ async function loadBookings() {
   catch (e) { setDbDot(false); throw e; }
   setDbDot(true);
   const bookings = res.bookings || [];
+  /* VIP из мини-приложения хранится как резорт с названием «VIP · …»; здесь она становится отдельным видом */
+  bookings.forEach((b) => { if (/^VIP\b/.test(b.service || '')) { b.service_type = 'vip'; b.service = b.service.replace(/^VIP\s*·?\s*/, ''); } });
   if (knownIds) bookings.forEach((b) => { if (!knownIds.has(b.id)) notifyNew(b); });
   knownIds = new Set(bookings.map((b) => b.id));
   allBookings = bookings; byId = {}; allBookings.forEach((b) => byId[b.id] = b);
@@ -705,12 +708,12 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && au
 if (authToken) showPanel(); else showLogin();
 
 /* ── вариант 2: состояние экрана ── */
-const TYPE_COLOR = { excursion:'#2bbdee', resort:'#14a3a0', hotel:'#8a6fd1', author:'#d9822b', diving:'#1f6fb8', sport:'#d0527a' };
-const TYPE_CHIP = [['', 'Все услуги'], ['excursion','Экскурсии'], ['resort','Резорты'], ['hotel','Отели'], ['author','Авторские'], ['diving','Дайвинг'], ['sport','Спорт']];
+const TYPE_COLOR = { excursion:'#2bbdee', resort:'#14a3a0', hotel:'#8a6fd1', author:'#d9822b', diving:'#1f6fb8', sport:'#d0527a', vip:'#c39a4b' };
+const TYPE_CHIP = [['', 'Все услуги'], ['excursion','Экскурсии'], ['resort','Резорты'], ['hotel','Отели'], ['author','Авторские'], ['diving','Дайвинг'], ['sport','Спорт'], ['vip','VIP']];
 const SEG = [['new','Новые'], ['progress','В работе'], ['done','Готово'], ['cancel','Отмена']];
 let curSt = 'new', curType = '';
 /* «Спорт» в формах нет; чип показывается, только если такие заявки есть в базе */
-const chipList = (live) => TYPE_CHIP.filter(([k]) => k !== 'sport' || live.some((b) => b.service_type === 'sport'));
+const chipList = (live) => TYPE_CHIP.filter(([k]) => (k !== 'sport' && k !== 'vip') || live.some((b) => b.service_type === k));
 const pendingDel = new Map(); // id → таймер: заявка скрыта и удалится, если не нажать «Вернуть»
 try { curSt = sessionStorage.getItem('alga_seg') || 'new'; } catch (e) {}
 
@@ -827,7 +830,7 @@ function render() {
   if (term) {
     const digits = term.replace(/\D/g, '');
     rows = typed.filter((b) => {
-      const hay = [b.fio, b.phone, b.service, b.notes, b.island, srcOf(b) === 'tg' ? 'telegram телеграм мини' : 'сайт'].join(' ').toLowerCase();
+      const hay = [b.fio, b.phone, b.service, b.service_type === 'vip' ? 'vip вип' : '', b.notes, b.island, srcOf(b) === 'tg' ? 'telegram телеграм мини' : 'сайт'].join(' ').toLowerCase();
       return hay.includes(term) || (digits.length >= 3 && String(b.phone || '').replace(/\D/g, '').includes(digits));
     }).sort((a, b) => (b.created_ts || 0) - (a.created_ts || 0));
     $('listHead').textContent = rows.length ? 'Найдено: ' + rows.length + ' · во всех статусах' : '';
@@ -846,6 +849,7 @@ function render() {
   $('list').innerHTML = rows.map((b, i) => row(b, i, !!term)).join('');
 }
 
+const VIP_B = '<span class="vip-b">VIP</span>';
 function row(b, i, showStatus) {
   const st = b.status || 'new', t = b.service_type || 'excursion';
   const w = when(b), wt = st === 'new' ? waiting(b) : null;
@@ -855,7 +859,7 @@ function row(b, i, showStatus) {
   ].join('');
   return `<button type="button" class="row" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
     <span class="rail" style="background:${TYPE_COLOR[t] || '#2bbdee'}"></span>
-    <span style="min-width:0"><span class="nm-line"><span class="nm">${esc(b.fio) || '—'}</span>${srcBadge(b)}</span>
+    <span style="min-width:0"><span class="nm-line"><span class="nm">${esc(b.fio) || '—'}</span>${t === 'vip' ? VIP_B : ''}${srcBadge(b)}</span>
       <span class="sv" style="display:block">${esc(TYPE_LABEL[t] || t)}${b.service && b.service !== TYPE_LABEL[t] ? ' · ' + esc(b.service) : ''}</span>
       <span class="mt">${chips(b, false)}</span></span>
     <span class="rt">${right}</span>
@@ -910,7 +914,7 @@ function openModal(id) {
   modalBox.innerHTML = `
     <div class="d-top">
       <button type="button" class="d-back" onclick="window.closeAlgaModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Заявки</button>
-      <span class="d-tr">${srcBadge(b)}<span class="pill ${STATUS[st].cls}" id="dPill">${STATUS[st].label}${wt ? ' · ждёт ' + wt[0] : ''}</span></span>
+      <span class="d-tr">${t === 'vip' ? VIP_B : ''}${srcBadge(b)}<span class="pill ${STATUS[st].cls}" id="dPill">${STATUS[st].label}${wt ? ' · ждёт ' + wt[0] : ''}</span></span>
     </div>
     <div class="d-body">
       <div>
@@ -1066,7 +1070,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229150844';
+const ALGA_BUILD = '20261229151702';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1120,7 +1124,7 @@ $('adminEmail').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.
 $('searchClear').addEventListener('pointerdown', (e) => e.preventDefault());
 $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 (function () {
-  const typing = () => { const a = document.activeElement; return a && a.tagName === 'INPUT' ? a : null; };
+  const typing = () => { const a = document.activeElement; return a && a.tagName === 'INPUT' && !a.classList.contains('hap-sw') ? a : null; };
   let y0 = null, x0 = null;
   document.addEventListener('touchstart', (e) => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; }, { passive: true });
   /* свайп по экрану (вверх или вниз) — клавиатура прячется */
@@ -1219,7 +1223,7 @@ $('pushFix').addEventListener('click', async () => {
 /* ── меню внизу на iPhone: прячем при клавиатуре и пересчитываем раскладку, когда она уходит ── */
 (function () {
   const fixLayout = () => { requestAnimationFrame(() => { window.scrollTo(window.scrollX, window.scrollY); document.body.style.minHeight = '100.1vh'; requestAnimationFrame(() => { document.body.style.minHeight = ''; }); }); };
-  const isField = (el) => el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+  const isField = (el) => !(el && el.classList && el.classList.contains('hap-sw')) && el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
   document.addEventListener('focusin', (e) => { if (isField(e.target)) document.body.classList.add('kb-open'); });
   document.addEventListener('focusout', (e) => { if (isField(e.target)) setTimeout(() => { if (!isField(document.activeElement)) { document.body.classList.remove('kb-open'); fixLayout(); } }, 60); });
   if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { if (!isField(document.activeElement)) { document.body.classList.remove('kb-open'); fixLayout(); } });
@@ -1676,29 +1680,24 @@ body::before{background:
 </style>
 <script>
 /* Анимация иконок: только ставит класс .ani, нажатия не перехватывает */
-/* Лёгкий отклик при касании: Android — vibrate, iPhone — системный переключатель вне экрана. Нет поддержки — просто тишина */
-var hapL=null;
-function hapTap(){try{
-  if(navigator.vibrate){navigator.vibrate(10);return}
-  if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
-  if(!hapL){hapL=document.createElement('label');hapL.setAttribute('aria-hidden','true');hapL.style.display='none';
-    var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapL.appendChild(i);
-    hapL.addEventListener('click',function(e){e.stopPropagation()});document.head.appendChild(hapL)}
-  hapL.click()}catch(err){}}
-document.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&!e.target.closest('.hap-sw')&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))hapTap()},true);
-/* Проба: настоящий переключатель iOS под пальцем (невидимый) в нижнем меню — он даёт системный отклик.
-   Переключатель сам нажимает кнопку под собой. Пока только iPhone и только вход Avanzato */
+/* Отклик при касании. Android — vibrate. iPhone — невидимый системный переключатель поверх кнопки: палец трогает его,
+   iOS даёт отклик, а он сам нажимает кнопку под собой. На списках и ссылках не ставим, чтобы не мешать прокрутке */
+document.addEventListener('click',function(e){try{if(navigator.vibrate&&e.isTrusted&&e.target.closest&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))navigator.vibrate(10)}catch(err){}},true);
 (function(){try{
   if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
-  function add(){try{if(!/^antonio/i.test(localStorage.getItem('alga_email')||''))return;
-    var t=document.getElementById('tabbar');if(!t||t.querySelector('.hap-lay')||!t.offsetWidth)return;
-    var lay=document.createElement('div');lay.className='hap-lay';lay.setAttribute('aria-hidden','true');lay.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none';
-    t.querySelectorAll('button').forEach(function(b){
-      var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hap-sw';i.tabIndex=-1;
-      i.style.cssText='position:absolute;margin:0;opacity:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px';
-      i.addEventListener('click',function(e){e.stopPropagation();b.click()});lay.appendChild(i)});
-    t.appendChild(lay)}catch(e){}}
-  add();var n=0,q=setInterval(function(){add();if(++n>40||document.querySelector('.hap-lay'))clearInterval(q)},1500)
+  var SEL='#tabbar button,#seg button,#vCal [data-nav],#vCal [data-today],#syncBtn,#bellBtn,#pkSet,#pushFix,#logoutBtn,.d-back,#copyPhone,#dSt button,#delBtn';
+  function place(){try{document.querySelectorAll(SEL).forEach(function(b){
+    var i=b._hs;if(!b.offsetWidth||!b.offsetParent){if(i)i.remove();return}
+    if(!i){i=b._hs=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hap-sw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');
+      i.addEventListener('click',function(e){e.stopPropagation();i.blur();b.click()})}
+    if(b.parentNode.offsetParent!==b.offsetParent&&b.parentNode!==b.offsetParent)return;
+    var c='position:absolute;margin:0;opacity:0;z-index:3;-webkit-tap-highlight-color:transparent;left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px';
+    if(i._c!==c){i._c=c;i.style.cssText=c}
+    if(i.parentNode!==b.parentNode)b.parentNode.appendChild(i)})}catch(e){}}
+  var t=0;function later(){clearTimeout(t);t=setTimeout(place,60)}
+  ['seg','vCal','modalBox'].forEach(function(id){var x=document.getElementById(id);if(x)new MutationObserver(later).observe(x,{childList:true})});
+  document.addEventListener('click',later,true);window.addEventListener('resize',later);window.addEventListener('load',later);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setInterval(place,2000);
 }catch(e){}})();
 document.addEventListener('click',function(e){try{
   var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,.d-del');if(!b)return;
@@ -1806,6 +1805,13 @@ html body .alga-admin .list{gap:10px!important}
 html body .alga-admin .row{background:#f4f8fa!important;border:0!important;border-radius:18px!important;padding:16px 16px 16px 34px!important}
 html body .alga-admin .row .rail{left:16px!important;top:25px!important}
 html body .alga-admin .list-head{margin-bottom:10px!important}
+/* список мягко растворяется под нижним меню */
+.tb-fade{position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom) + 90px);z-index:49;pointer-events:none;background:linear-gradient(to top,#fff 0,rgba(255,255,255,.8) 45%,rgba(255,255,255,0) 100%)}
+.tb-fade i{position:absolute;inset:0;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(to top,#000 55%,transparent 88%);mask-image:linear-gradient(to top,#000 55%,transparent 88%)}
+.tb-fade i+i{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(to top,#000 30%,transparent 72%);mask-image:linear-gradient(to top,#000 30%,transparent 72%)}
+body.kb-open .tb-fade{opacity:0}
+/* шильдик VIP */
+.vip-b{flex:none;font:800 10px/1 var(--body);letter-spacing:.14em;padding:5px 6px 5px 8px;border-radius:99px;color:#1b160a;background:linear-gradient(120deg,#f3dfae,#c99f54)}
 </style>
 </body>
 </html>
