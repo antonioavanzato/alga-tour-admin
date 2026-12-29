@@ -195,6 +195,20 @@ body.vipb{--bg:#0b1216;--card:#131d22;--tx:#f5f1e8;--mu:#b3b1a8;--ln:#39362b;--a
 .viph>div{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;color:#fff;background:linear-gradient(transparent,rgba(8,14,17,.92))}.viph h2{font-size:32px;line-height:1.1;margin:6px 0 0}
 .vipt{margin:0 0 14px;color:var(--mu)}.vipt b{color:var(--tx);font-weight:600}.vipi{display:flex;align-items:center;gap:10px;color:#ecd19a;font-weight:600;padding:14px 0;margin-bottom:6px;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln)}.vipi svg{width:20px;height:20px;flex:none}
 .vipb #sb{padding:16px;border-radius:14px;color:#1b160a;background:linear-gradient(120deg,#f3dfae,#c99f54)}.vipn{text-align:center;font-size:13px;color:var(--mu);margin:12px 0 0}
+/* лаконичная главная */
+#home .tile i,#home .tile .hit,#home .tile .shn,#home .tile .vipl,#home .tile.ph small,#home .tile.pre .pl,#home .tile.pre .pln{display:none!important}
+#home .tile{box-shadow:none;border:0;display:flex;flex-direction:column;justify-content:flex-end}#home .tiles{gap:12px}
+#home .tile.ph{min-height:132px}#home .tile.hot{min-height:230px}#home .tile.pre{min-height:96px}
+#home .tile b{font-weight:500}#home .tile.hot b{font-size:28px}
+#home .tile .nx{background:none!important;color:#fff!important;padding:0!important;margin-top:4px;font-weight:500;font-size:14px;box-shadow:none!important}
+#home .tile.vipc{box-shadow:none}#home .tile.vipc::after{box-shadow:inset 0 0 0 1px rgba(224,190,122,.45)}
+#home .sec{margin-top:34px}
+.dr{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:0 16px;scrollbar-width:none}.dr::-webkit-scrollbar{display:none}
+.dr button{flex:none;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:14px;padding:12px 16px;text-align:left;font:400 13px Manrope,sans-serif}.dr b{display:block;font:500 18px/1.2 Jost,sans-serif}.dr span{color:var(--mu)}.dr span::before{content:'→ '}
+#home .ex .xb{border:0;background:none;justify-content:center}#home .ex small{display:none}
+@media(max-width:350px){#home .tile.ph{padding-left:12px;padding-right:8px}#home .tile.ph b{font-size:16px;white-space:nowrap}}
+/* карточки в списках: тише */
+.c .l{display:none}.c p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.c .acts .btn.g{border-color:transparent;background:none}
 /* ровная вёрстка на всех телефонах */
 .tile.ph{justify-content:flex-start}.tile.ph i{margin-bottom:0}
 .xp div:last-child:nth-child(even){grid-column:span 2;display:flex;justify-content:space-between;align-items:baseline}
@@ -844,7 +858,6 @@ function home(){
   if(!animDone&&Date.now()<animUntil){clearTimeout(animT);animT=setTimeout(home,animUntil-Date.now());return}
   const d=D&&D[L]; const today=todayL();
   const dates=d?d.tours.dates.filter((x)=>x.start>=today):[];
-  const top=d?d.excursions.slice(0,3):[];
   $('home').innerHTML=`<div class="ban">${brand()}</div>
   <div class="tiles">
    <div class="tile w hot" onclick="openForm('author')" style="background-image:linear-gradient(0deg,rgba(7,40,52,.75) 0%,rgba(7,40,52,.3) 38%,rgba(7,40,52,0) 62%),linear-gradient(100deg,rgba(7,40,52,.35) 0%,rgba(7,40,52,0) 45%),url('${TOUR_IMG}')"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></svg></i><span class="shn"></span><span class="hit">${T.hit}</span><b>${T.tour}</b><small>${T.tourS}</small>${(()=>{const n=nextTour();return n?`<span class="nx">${L==='ru'?'Ближайший выезд':'Next departure'} ${fmt(n.start)}</span>`:''})()}<span class="spin" aria-hidden="true"><svg class="ring" viewBox="0 0 100 100"><defs><path id="rp" d="M50,50 m-37,0 a37,37 0 1,1 74,0 a37,37 0 1,1 -74,0"/></defs><text><textPath href="#rp">${L==='ru'?'ЗАБРОНИРОВАТЬ&#160;•&#160;ХИТ&#160;ПРОДАЖ&#160;•&#160;':'BOOK&#160;NOW&#160;•&#160;BESTSELLER&#160;•&#160;'}</textPath></text></svg><span class="core"><svg class="lg" viewBox="40 40 432 432"><path d="M225 448C153 437 94 387 71 318C33 204 112 85 228 82C242 82 245 82 240 83C216 86 201 90 184 98C41 166 70 381 226 403C311 416 396 350 397 271C397 266 397 266 398 268C400 275 397 299 392 313C366 390 280 432 198 406C131 385 85 326 81 252C80 238 80 238 81 254C84 394 250 469 358 379C438 311 434 182 348 125C336 117 336 117 343 121C410 154 441 244 412 319C375 416 262 459 168 412C162 410 158 408 160 409C187 430 250 441 291 432C467 394 495 160 334 82C322 76 324 76 337 82C430 120 475 229 438 327C405 411 315 462 225 448ZM273 284C240 277 240 230 273 221C280 219 292 219 299 220C304 222 304 222 302 228C301 233 300 233 298 233C278 228 264 236 264 252C264 265 273 274 286 273C294 272 295 259 287 259C282 259 282 259 282 253C282 247 282 247 294 247L306 247L306 264C306 282 306 282 300 283C294 284 279 285 273 284ZM139 284C139 284 143 269 149 252L159 220L168 219C179 219 177 216 188 251C193 268 197 282 198 283C198 284 196 284 190 284C182 284 182 284 180 277C179 273 178 270 178 269C178 268 175 268 168 268C158 268 158 268 156 276C154 284 154 284 147 284C142 284 139 284 139 284ZM207 252L208 220L214 220L222 220L222 246L222 272L235 272C247 272 247 272 247 278C247 284 247 284 227 284L207 284L207 252ZM318 270C320 262 324 248 327 238C333 218 332 219 343 219L352 220L362 251C368 268 372 283 372 283C372 284 368 284 364 284C356 284 356 284 354 276C352 268 352 268 342 268C333 268 333 268 331 275C330 279 329 282 329 283C329 284 326 284 321 284L313 284L318 270ZM175 256C175 256 174 252 173 248C171 243 170 237 169 235C168 231 168 231 165 242C163 248 162 254 161 255C161 257 161 257 168 257C172 257 175 257 175 256ZM349 256C349 256 348 250 346 244C343 233 341 229 341 234C341 235 340 240 338 246C337 251 336 256 336 256C337 257 349 257 349 256ZM424 214C421 184 408 153 388 128C384 123 382 120 383 122C406 141 427 191 425 217C425 220 424 219 424 214ZM383 134C364 106 322 80 282 73C273 71 273 71 278 72C309 74 343 90 365 111C375 120 387 136 385 136C384 136 384 135 383 134Z" fill="currentColor"/></svg></span></span></div>
@@ -855,8 +868,7 @@ function home(){
    <div class="tile w vipc" onclick="hap();openForm('vip')"><img src="${VIP_IMG}" alt=""><span class="vipb1">VIP</span><i>${VIP_IC}</i><span class="vipl">Luxury &amp; Private Island</span><b>${VT.t}</b><small>${VT.s}</small></div>
    <div class="tile w pre" onclick="presets()"><span class="pba" aria-hidden="true"><img src="${PRE.list[3][0]}" alt=""><img class="aft" src="${PRE.list[3][1]}" alt=""><span class="pln"></span><em class="pl a">${L==='ru'?'До':'Before'}</em><em class="pl b">${L==='ru'?'После':'After'}</em></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></i><b>${PT.tile}</b><small>${PT.tileS}</small></div>
   </div>
-  ${dates.length?`<div class="sec">${T.near}</div><div class="dg">${dates.map((x,i)=>dCard(x,i,dates.length,`openForm('author',null,'${x.start}','${x.end}')`,'')).join('')}</div>`:''}
-  ${top.length?`<div class="sec">${T.exc}</div>${top.map((c,i)=>card(c,'excursions',i)).join('')}`:''}
+  ${dates.length?`<div class="sec">${T.near}</div><div class="dr">${dates.map((x)=>`<button type="button" onclick="openForm('author',null,'${x.start}','${x.end}')"><b>${fmt(x.start)}</b><span>${fmt(x.end)}</span></button>`).join('')}</div>`:''}
   ${contacts()}
   ${extras()}
   ${D?`<div class="foot">${T.upd} ${new Date(D.updated).toLocaleDateString(L)}</div>`:''}`;
