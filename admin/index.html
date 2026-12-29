@@ -290,10 +290,13 @@ body{min-height:100vh;}
       <div class="top-title"><h1 class="hello"><span id="helloTxt"></span><span id="dbDot" class="db-dot" title="Соединение с базой данных"></span></h1><span id="userEmail" class="user-email"></span></div>
     </div>
     <div id="vList">
+    <div class="lh" id="lh">
+    <div class="ld" id="ld"><span class="ld-n" aria-hidden="true"></span><span class="ld-t" aria-hidden="true"><b></b><small></small></span></div>
     <div class="search">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#aab8bd" stroke-width="1.8"/><path d="m20 20-3.5-3.5" stroke="#aab8bd" stroke-width="1.8" stroke-linecap="round"/></svg>
-      <input type="search" id="searchInput" placeholder="Имя, телефон или услуга" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false">
+      <input type="search" id="searchInput" placeholder="Поиск" aria-label="Поиск: имя, телефон или услуга" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false">
       <button type="button" class="search-clear" id="searchClear" aria-label="Очистить поиск"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
     </div>
     <div class="seg" id="seg" role="tablist" aria-label="Статус заявок"></div>
     <div class="tchips" id="tchips"></div>
@@ -723,12 +726,21 @@ function toast(text, action, onAction, ms = 2600) {
 }
 
 $('searchInput').addEventListener('input', render);
+/* поиск раскрывается справа налево и остаётся открытым, пока в нём есть текст */
+function srchSync() {
+  const inp = $('searchInput'), has = inp.value.length > 0, open = has || document.activeElement === inp;
+  $('lh').classList.toggle('open', open); $('searchClear').classList.toggle('show', open);
+  $('searchClear').setAttribute('aria-label', has ? 'Очистить поиск' : 'Закрыть поиск');
+  inp.placeholder = open ? 'Имя, телефон, услуга' : 'Поиск';
+}
 (function () {
   const inp = $('searchInput'), clr = $('searchClear');
-  const sync = () => clr.classList.toggle('show', inp.value.length > 0);
-  inp.addEventListener('input', sync);
-  clr.addEventListener('click', () => { inp.value = ''; sync(); render(); inp.focus(); });
-  sync();
+  ['input', 'focus', 'blur'].forEach((ev) => inp.addEventListener(ev, srchSync));
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Escape') { inp.value = ''; render(); inp.blur(); } });
+  /* крестик: сначала стирает текст, на пустом поле закрывает поиск */
+  clr.addEventListener('click', () => { if (inp.value) { inp.value = ''; render(); inp.focus(); } else inp.blur(); srchSync(); });
+  document.querySelector('.search').addEventListener('click', (e) => { if (!e.target.closest('button') && document.activeElement !== inp) inp.focus(); });
+  srchSync();
 })();
 $('seg').addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
@@ -805,6 +817,7 @@ function sortRows(rows, st) {
 }
 
 function render() {
+  srchSync();
   const live = allBookings.filter((b) => !pendingDel.has(b.id));
   const nNew = live.filter((b) => (b.status || 'new') === 'new').length;
   const bd = $('tbBadge');
@@ -1120,7 +1133,7 @@ $('vStats').addEventListener('click', (e) => {
 });
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229161736';
+const ALGA_BUILD = '20261229162549';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1182,7 +1195,19 @@ $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e
 })();
 
 /* число сегодняшнего дня в иконке календаря; обновляется после полуночи */
-function setCalDay() { const t = $('calDay'); if (t) t.textContent = new Date().getDate(); }
+/* дата слева от поиска: при смене дня цифры прокручиваются, список пересчитывается */
+let _dayKey = '';
+function setCalDay() {
+  const d = new Date(), t = $('calDay'); if (t) t.textContent = d.getDate();
+  const key = d.toDateString(); if (key === _dayKey) return;
+  const first = !_dayKey; _dayKey = key;
+  const M = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'], W = ['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+  const box = $('ld'); box.setAttribute('role', 'img'); box.setAttribute('aria-label', `Сегодня ${d.getDate()} ${M[d.getMonth()]}, ${W[d.getDay()].toLowerCase()}`);
+  box.querySelector('.ld-n').innerHTML = String(d.getDate()).split('').map((c, i) => `<span style="--d:${c};--i:${i}"><i>0<br>1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9</i></span>`).join('');
+  box.querySelector('b').textContent = M[d.getMonth()]; box.querySelector('small').textContent = W[d.getDay()];
+  if (!first && authToken) render();
+}
+setTimeout(function tick() { setCalDay(); const n = new Date(); setTimeout(tick, new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1, 0, 0, 1) - n); }, 0);
 setCalDay(); setInterval(setCalDay, 60000); document.addEventListener('visibilitychange', setCalDay);
 /* цифра новых заявок на иконке приложения (iOS 16.4+, нужны разрешённые уведомления) */
 let _lastIconBadge = null;
@@ -1528,8 +1553,8 @@ html body .alga-ptr{top:calc(env(safe-area-inset-top) + 2px);width:auto;height:4
   color:#0e5f76;font:600 14px/1 var(--body);white-space:nowrap;opacity:0;transform:translateX(-50%) translateY(-60px);transition:transform .45s cubic-bezier(.3,1.25,.4,1),opacity .25s}
 html body .alga-ptr::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(222,241,249,.74));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8)}
 html body .alga-ptr.pull{transition:none}
-/* пока плашка на экране, подсказка в поиске под ней гаснет, чтобы текст не накладывался */
-.alga-admin .search input::placeholder{transition:opacity .2s}body:has(.alga-ptr.pull) .alga-admin .search input::placeholder{opacity:0}
+/* плашка встаёт на место даты и поиска: они на это время гаснут */
+.lh{transition:opacity .22s}body:has(.alga-ptr.ready,.alga-ptr.loading,.alga-ptr.done,.alga-ptr.fail) .lh{opacity:0}
 html body .alga-ptr.loading,html body .alga-ptr.done,html body .alga-ptr.fail{transition:transform .45s cubic-bezier(.3,1.25,.4,1),opacity .25s,color .3s}
 .alga-ptr .ptr-ic{position:relative;width:28px;height:20px;flex:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 .alga-ptr .ptr-ic svg{position:absolute;inset:0;width:28px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
@@ -1861,6 +1886,20 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 .alga-admin .seg .tmr-b{position:absolute;top:-9px;right:-3px;z-index:2;font:700 9.5px/1 var(--body);padding:4px 6px;border-radius:99px;background:#e8912a;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none;animation:tmrB 2.4s ease-in-out infinite}
 @keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
+/* дата слева, поиск справа */
+.lh{position:relative;height:50px;margin-bottom:20px}
+.ld{position:absolute;left:0;top:0;height:50px;display:flex;align-items:center;gap:11px;color:#0e2f3a;transform-origin:0 50%;transition:opacity .22s ease .1s,transform .42s cubic-bezier(.3,1,.4,1)}
+.ld-n{display:flex;font:400 50px/50px var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ld-n span{display:block;height:50px;overflow:hidden}.ld-n i{display:block;font-style:normal;background:linear-gradient(160deg,#0e5f76 15%,#1a9fd0 85%) 0 0/100% 50px;-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(calc(var(--d)*-50px));animation:ldRoll .9s cubic-bezier(.2,.9,.25,1) calc(var(--i)*.09s) backwards}
+@keyframes ldRoll{from{transform:translateY(0)}}
+.ld-t b{display:block;font:500 19px/1.1 var(--head)}.ld-t small{display:block;margin-top:4px;font:500 13px/1.1 var(--body);color:#7d949c}
+.lh.open .ld{opacity:0;transform:translateX(-26px) scale(.96);pointer-events:none;transition-delay:0s}
+html body .alga-admin .lh .search{position:absolute;right:0;top:2px;width:118px;margin:0;cursor:text;transition:width .42s cubic-bezier(.3,1,.4,1),background-color .3s,box-shadow .3s!important;overflow:hidden}
+html body .alga-admin .lh.open .search{width:100%;background:#fff!important;box-shadow:inset 0 0 0 1.5px #1a9fd0,0 10px 26px -16px rgba(10,65,80,.5)!important}
+.lh .search svg{flex:none}.lh.open .search>svg *{stroke:#1a9fd0}
+.lh .search-clear.show{animation:lhX .3s ease .16s backwards}@keyframes lhX{from{opacity:0;transform:scale(.4)}}
+@media(max-width:350px){html body .alga-admin .lh .search{width:104px;padding-left:12px;padding-right:4px;gap:8px}.ld-n{font-size:44px}.ld-t b{font-size:17px}.ld{gap:9px}}
+@media(prefers-reduced-motion:reduce){.ld,.ld-n i,html body .alga-admin .lh .search,.lh .search-clear.show{transition:none!important;animation:none!important}}
 /* статистика */
 .st-per{display:flex;padding:4px;border-radius:17px;background:#eef4f7;margin-bottom:26px}
 .st-per button{position:relative;flex:1 1 auto;height:40px;padding:0 6px;border:0;border-radius:13px;background:none;color:#5f7d87;font:600 13px/1 var(--body);white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent}.st-per .on{background:#fff;color:#0e5f76;box-shadow:0 2px 8px -3px rgba(10,65,80,.32)}
