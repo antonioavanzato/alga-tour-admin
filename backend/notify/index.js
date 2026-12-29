@@ -3,14 +3,15 @@
 /**
  * ALGA — рассыльщик уведомлений (alga-notify)
  * ───────────────────────────────────────────
- * Запускается по таймеру (раз в минуту). Находит заявки, по которым
- * уведомления ещё не отправлены (notified != true), и шлёт Telegram + Web Push
- * с жёсткими таймаутами и повторами.
+ * Запускается по таймеру. Находит заявки, по которым уведомления ещё не
+ * отправлены (notified != true), и шлёт Web Push на все телефоны админов.
  *
- * Принцип: заявка сохранена → ОДИН push в PWA админки. Без повторов.
- *  • push_done ставится до отправки — лучше пропустить, чем задублировать;
+ * Принцип: каждый телефон получает push по заявке один раз.
+ *  • push_ok — на какие телефоны push уже ушёл; повтор идёт только на остальные;
+ *  • не дошло — ещё попытка на следующем запуске таймера, всего до MAX_TRIES;
+ *  • push_tries увеличивается ДО отправки: упавшая функция не зациклится;
  *  • Telegram выключен (TELEGRAM_ENABLED != '1'): из Yandex Cloud до него не
- *    достучаться. Если включить — одна попытка, без повторов по минутам.
+ *    достучаться. Если включить — одна попытка, без повторов.
  *  • Телефон клиента в уведомления не попадает (152-ФЗ: push идёт через
  *    зарубежные серверы Apple/Google, Telegram — тоже за рубежом).
  * Перед обработкой заявка «захватывается» условной записью lock_until, чтобы два
@@ -18,9 +19,10 @@
  */
 
 const { DynamoDBClient } = require('@aws-sdk/client-dynamodb');
-const { DynamoDBDocumentClient, ScanCommand, UpdateCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
+const { DynamoDBDocumentClient, GetCommand, ScanCommand, UpdateCommand, DeleteCommand } = require('@aws-sdk/lib-dynamodb');
 const webpush = require('web-push');
 const https = require('https');
+const crypto = require('crypto');
 
 const {
   YDB_DOCUMENT_ENDPOINT, YC_ACCESS_KEY_ID, YC_SECRET_ACCESS_KEY,
@@ -29,7 +31,11 @@ const {
   TELEGRAM_ENABLED = '0',
 } = process.env;
 
-const LOCK_MS = 90 * 1000; // дольше таймаута функции (60 с)
+const LOCK_MS = 90 * 1000;          // дольше таймаута функции (60 с)
+const MAX_TRIES = 5;                // запусков таймера на одну заявку
+const PUSH_TTL = 24 * 3600;         // сколько секунд Apple/Google хранят push для выключенного телефона
+const SUB_DEAD_MS = 24 * 3600e3;    // подписку без единого успеха дольше суток считаем мёртвой
+const START_LIMIT_MS = 35 * 1000;   // позже этого новую заявку не начинаем: она ждёт следующего запуска
 
 const ddb = DynamoDBDocumentClient.from(
   new DynamoDBClient({
@@ -97,46 +103,84 @@ function tgMessage(b) {
   return L.join('\n');
 }
 
+// ── база: таблица целиком, а не только первая страница ───────────────
+async function scanAll(TableName) {
+  const items = [];
+  let ExclusiveStartKey;
+  do {
+    const res = await ddb.send(new ScanCommand({ TableName, ExclusiveStartKey }));
+    for (const i of res.Items || []) items.push(i);
+    ExclusiveStartKey = res.LastEvaluatedKey;
+  } while (ExclusiveStartKey);
+  return items;
+}
+
+const subHash = (endpoint) => crypto.createHash('sha256').update(String(endpoint)).digest('hex').slice(0, 12);
+
+async function dropSub(row) {
+  try { await ddb.send(new DeleteCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint } })); }
+  catch (e) { console.error('drop sub', e.message); }
+}
+async function markSub(row, fails, failSince) {
+  try {
+    await ddb.send(new UpdateCommand({
+      TableName: SUBS_TABLE, Key: { endpoint: row.endpoint },
+      UpdateExpression: 'SET fails = :f, fail_since = :s',
+      ConditionExpression: 'attribute_exists(endpoint)', // удалённую подписку не воскрешаем
+      ExpressionAttributeValues: { ':f': fails, ':s': failSince },
+    }));
+  } catch (e) { if (e.name !== 'ConditionalCheckFailedException') console.error('mark sub', e.message); }
+}
+
 // ── Web Push (каждая отправка ограничена таймаутом) ─────────────────
+// Возвращает { retry, ok, log }: retry — остались телефоны, на которые push не ушёл
 async function pushAll(b) {
-  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return;
-  let subs = [];
-  try { subs = (await ddb.send(new ScanCommand({ TableName: SUBS_TABLE }))).Items || []; }
-  catch (e) { console.error('scan subs', e.message); return; }
+  const ok = new Set(String(b.push_ok || '').split(',').filter(Boolean));
+  // успехи прошлых попыток остаются в журнале, ошибки заменяются свежим результатом
+  const log = String(b.push_log || '').split(' | ').filter((x) => /:20\d:/.test(x));
+  if (!VAPID_PUBLIC_KEY || !VAPID_PRIVATE_KEY) return { retry: false, ok, log };
+
+  const subs = (await scanAll(SUBS_TABLE)).filter((row) => !ok.has(subHash(row.endpoint)));
   const payload = JSON.stringify({
     title: 'Новая заявка ALGA',
     body: `${b.fio || 'Без имени'} · ${TYPE_LABEL[b.service_type] || ''}`,
     tag: `alga-${b.id}`, // одинаковый tag — устройство заменит, а не задублирует уведомление
   });
-  const log = [];
-  await Promise.allSettled(subs.map(async (row) => {
+  let retry = false;
+  await Promise.all(subs.map(async (row) => {
     const t0 = Date.now();
+    const who = row.email || '?';
     let host = '?'; try { host = new URL(row.endpoint).host; } catch (_) {}
-    let lastErr = null;
+    let subscription = null; try { subscription = JSON.parse(row.subscription); } catch (_) {}
+    if (!subscription) { log.push(`${who}:ERR bad subscription:0ms:${host}`); await dropSub(row); return; }
+
+    let err = {};
     // две попытки: сетевой сбой при первой не должен стоить заявки
     for (let attempt = 1; attempt <= 2; attempt++) {
       try {
-        const r = await withTimeout(webpush.sendNotification(JSON.parse(row.subscription), payload, { TTL: 3600, urgency: 'high' }), 9000);
-        log.push(`${row.email || '?'}:${r.statusCode}:${Date.now() - t0}ms:${host}`);
-        if (row.fails) { try { await ddb.send(new UpdateCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint }, UpdateExpression: 'SET fails = :z', ExpressionAttributeValues: { ':z': 0 } })); } catch (_) {} }
+        const r = await withTimeout(webpush.sendNotification(subscription, payload, { TTL: PUSH_TTL, urgency: 'high' }), 9000);
+        ok.add(subHash(row.endpoint));
+        log.push(`${who}:${r.statusCode}:${Date.now() - t0}ms:${host}`);
+        if (row.fails) await markSub(row, 0, 0);
         return;
       } catch (e) {
-        lastErr = e;
-        if (e.statusCode === 404 || e.statusCode === 410) break; // подписка точно мертва — повторять нечего
+        err = e || {};
+        if (err.statusCode === 404 || err.statusCode === 410) break; // подписка точно мертва — повторять нечего
       }
     }
-    const e = lastErr || {};
-    log.push(`${row.email || '?'}:ERR ${e.statusCode || ''} ${String(e.body || e.message).slice(0, 80)}:${Date.now() - t0}ms:${host}`);
+    const reason = String(err.body || err.message || 'error').replace(/[|\s]+/g, ' ').slice(0, 80);
+    log.push(`${who}:ERR ${err.statusCode || ''} ${reason}:${Date.now() - t0}ms:${host}`);
+    console.error('push', host, err.statusCode || reason);
+
+    // 404/410 — удаляем сразу; прочие сбои — только если их не меньше трёх и длятся они дольше суток
+    if (err.statusCode === 404 || err.statusCode === 410) { await dropSub(row); return; }
     const fails = (+row.fails || 0) + 1;
-    // мёртвая подписка (404/410) или 3 неудачи подряд — удаляем; живой телефон переподпишется при открытии админки
-    if (e.statusCode === 404 || e.statusCode === 410 || fails >= 3) {
-      try { await ddb.send(new DeleteCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint } })); } catch (_) {}
-    } else {
-      try { await ddb.send(new UpdateCommand({ TableName: SUBS_TABLE, Key: { endpoint: row.endpoint }, UpdateExpression: 'SET fails = :f', ExpressionAttributeValues: { ':f': fails } })); } catch (_) {}
-      console.error('push', e.statusCode || e.message);
-    }
+    const failSince = +row.fail_since || Date.now();
+    if (fails >= 3 && Date.now() - failSince > SUB_DEAD_MS) { await dropSub(row); return; }
+    await markSub(row, fails, failSince);
+    retry = true;
   }));
-  try { await ddb.send(new UpdateCommand({ TableName: BOOKINGS_TABLE, Key: { id: b.id }, UpdateExpression: 'SET push_log = :l', ExpressionAttributeValues: { ':l': log.join(' | ') } })); } catch (e) { console.error('push_log', e.message); }
+  return { retry, ok, log };
 }
 
 // Захватить заявку: true, если этот запуск теперь владеет ею (другой запуск её не обрабатывает)
@@ -145,7 +189,7 @@ async function claim(b, now) {
     await ddb.send(new UpdateCommand({
       TableName: BOOKINGS_TABLE, Key: { id: b.id },
       UpdateExpression: 'SET lock_until = :l',
-      ConditionExpression: 'attribute_not_exists(lock_until) OR lock_until < :now',
+      ConditionExpression: 'attribute_exists(id) AND (attribute_not_exists(lock_until) OR lock_until < :now)',
       ExpressionAttributeValues: { ':l': now + LOCK_MS, ':now': now },
     }));
     return true;
@@ -155,42 +199,60 @@ async function claim(b, now) {
   }
 }
 
+// Записать поля заявки; удалённую в админке заявку не воскрешаем
+async function saveBooking(id, fields) {
+  const keys = Object.keys(fields);
+  await ddb.send(new UpdateCommand({
+    TableName: BOOKINGS_TABLE, Key: { id },
+    UpdateExpression: 'SET ' + keys.map((k) => `${k} = :${k}`).join(', '),
+    ConditionExpression: 'attribute_exists(id)',
+    ExpressionAttributeValues: Object.fromEntries(keys.map((k) => [`:${k}`, fields[k]])),
+  }));
+}
+
+async function processBooking(id) {
+  // после захвата перечитываем: другой запуск мог закончить эту заявку, пока мы читали таблицу
+  const b = (await ddb.send(new GetCommand({ TableName: BOOKINGS_TABLE, Key: { id }, ConsistentRead: true }))).Item;
+  if (!b || b.notified === true) return false;
+  if (b.push_done === true) { await saveBooking(id, { notified: true, lock_until: 0 }); return false; }
+
+  const tries = (+b.push_tries || 0) + 1;
+  if (tries > MAX_TRIES) { await saveBooking(id, { push_done: true, notified: true, lock_until: 0 }); return false; }
+  await saveBooking(id, { push_tries: tries }); // до отправки — чтобы упавшая функция не повторяла вечно
+
+  let res = null;
+  try { res = await pushAll(b); } catch (e) { console.error('push', id, e.message); }
+
+  // Telegram — по желанию, одна попытка, результат не влияет на повторы
+  if (TELEGRAM_ENABLED === '1' && tries === 1) {
+    try { await tgSend(tgMessage(b)); } catch (e) { console.error('tg', e.message); }
+  }
+
+  const done = (res && !res.retry) || tries >= MAX_TRIES;
+  const fields = { lock_until: 0 };
+  if (res) { fields.push_ok = [...res.ok].join(','); fields.push_log = res.log.join(' | '); }
+  if (done) { fields.push_done = true; fields.notified = true; }
+  await saveBooking(id, fields);
+  return done;
+}
+
 // ── handler (таймер) ────────────────────────────────────────────────
 module.exports.handler = async () => {
+  const started = Date.now();
   let items = [];
-  try { items = (await ddb.send(new ScanCommand({ TableName: BOOKINGS_TABLE }))).Items || []; }
+  try { items = await scanAll(BOOKINGS_TABLE); }
   catch (e) { console.error('scan bookings', e.message); return { statusCode: 500 }; }
 
-  const pending = items.filter((b) => b.notified !== true).sort((a, b) => (a.created_ts || 0) - (b.created_ts || 0)).slice(0, 20);
+  // сначала заявки, которые ещё не пробовали: зависший телефон не задержит новые
+  const pending = items.filter((b) => b.notified !== true)
+    .sort((a, b) => (+a.push_tries || 0) - (+b.push_tries || 0) || (a.created_ts || 0) - (b.created_ts || 0))
+    .slice(0, 20);
   let sent = 0;
   for (const b of pending) {
-    const now = Date.now();
-    if (!(await claim(b, now))) continue;
-
-    // push — один раз: сначала фиксируем push_done, потом отправляем
-    if (b.push_done !== true) {
-      try {
-        await ddb.send(new UpdateCommand({
-          TableName: BOOKINGS_TABLE, Key: { id: b.id },
-          UpdateExpression: 'SET push_done = :t', ExpressionAttributeValues: { ':t': true },
-        }));
-        await pushAll(b);
-        sent++;
-      } catch (e) { console.error('push mark', b.id, e.message); }
-    }
-
-    // Telegram — по желанию, одна попытка, результат не влияет на повторы
-    if (TELEGRAM_ENABLED === '1' && b.tg_done !== true) {
-      try { await tgSend(tgMessage(b)); } catch (e) { console.error('tg', e.message); }
-    }
-
-    try {
-      await ddb.send(new UpdateCommand({
-        TableName: BOOKINGS_TABLE, Key: { id: b.id },
-        UpdateExpression: 'SET notified = :n, lock_until = :z',
-        ExpressionAttributeValues: { ':n': true, ':z': 0 },
-      }));
-    } catch (e) { console.error('update notified', b.id, e.message); }
+    if (Date.now() - started > START_LIMIT_MS) break;
+    if (!(await claim(b, Date.now()))) continue;
+    try { if (await processBooking(b.id)) sent++; }
+    catch (e) { console.error('booking', b.id, e.name === 'ConditionalCheckFailedException' ? 'удалена' : e.message); }
   }
   return { statusCode: 200, body: JSON.stringify({ pending: pending.length, sent }) };
 };
