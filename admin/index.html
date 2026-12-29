@@ -1066,7 +1066,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229150220';
+const ALGA_BUILD = '20261229150844';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1685,7 +1685,21 @@ function hapTap(){try{
     var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapL.appendChild(i);
     hapL.addEventListener('click',function(e){e.stopPropagation()});document.head.appendChild(hapL)}
   hapL.click()}catch(err){}}
-document.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))hapTap()},true);
+document.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&!e.target.closest('.hap-sw')&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))hapTap()},true);
+/* Проба: настоящий переключатель iOS под пальцем (невидимый) в нижнем меню — он даёт системный отклик.
+   Переключатель сам нажимает кнопку под собой. Пока только iPhone и только вход Avanzato */
+(function(){try{
+  if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
+  function add(){try{if(!/^antonio/i.test(localStorage.getItem('alga_email')||''))return;
+    var t=document.getElementById('tabbar');if(!t||t.querySelector('.hap-lay')||!t.offsetWidth)return;
+    var lay=document.createElement('div');lay.className='hap-lay';lay.setAttribute('aria-hidden','true');lay.style.cssText='position:absolute;inset:0;z-index:3;pointer-events:none';
+    t.querySelectorAll('button').forEach(function(b){
+      var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hap-sw';i.tabIndex=-1;
+      i.style.cssText='position:absolute;margin:0;opacity:0;pointer-events:auto;-webkit-tap-highlight-color:transparent;left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px';
+      i.addEventListener('click',function(e){e.stopPropagation();b.click()});lay.appendChild(i)});
+    t.appendChild(lay)}catch(e){}}
+  add();var n=0,q=setInterval(function(){add();if(++n>40||document.querySelector('.hap-lay'))clearInterval(q)},1500)
+}catch(e){}})();
 document.addEventListener('click',function(e){try{
   var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,.d-del');if(!b)return;
   var nav=b.getAttribute('data-nav');
