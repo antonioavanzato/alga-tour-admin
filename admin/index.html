@@ -757,6 +757,8 @@ function when(b) {
   if (n === 1) return ['Завтра', 'hot'];
   return ['Через ' + n + ' ' + plural(n, 'день', 'дня', 'дней'), ''];
 }
+/* заявка в работе, а поездка завтра — сигнал в списке и на вкладке «В работе» */
+const isTmr = (b) => { const t = isoDay(b.date1); return b.status === 'progress' && t !== null && Math.round((t - todayTs()) / 864e5) === 1; };
 function waiting(b) {
   if (!b.created_ts) return null;
   const m = Math.max(0, Math.round((Date.now() - b.created_ts) / 6e4));
@@ -819,8 +821,9 @@ function render() {
   const typed = live.filter((b) => !curType || (b.service_type || 'excursion') === curType);
   const cnt = (s) => typed.filter((b) => (b.status || 'new') === s).length;
 
+  const nTmr = live.filter(isTmr).length;
   $('seg').classList.toggle('searching', !!term);
-  $('seg').innerHTML = SEG.map(([k, l]) => `<button type="button" role="tab" data-st="${k}" aria-selected="${!term && curSt === k}" class="${!term && curSt === k ? 'on' : ''}${k === 'new' && cnt(k) > 0 ? ' hot' : ''}"><b>${cnt(k)}</b>${l}</button>`).join('');
+  $('seg').innerHTML = SEG.map(([k, l]) => `<button type="button" role="tab" data-st="${k}" aria-selected="${!term && curSt === k}" class="${!term && curSt === k ? 'on' : ''}${k === 'new' && cnt(k) > 0 ? ' hot' : ''}"><b>${cnt(k)}</b>${l}${k === 'progress' && nTmr ? `<em class="tmr-b">завтра${nTmr > 1 ? ' ' + nTmr : ''}</em>` : ''}</button>`).join('');
   const segNew = cnt('new');
   if (segNew > (window._prevSegNew ?? segNew)) { const nb = $('seg').querySelector('[data-st="new"]'); if (nb) nb.classList.add('bump'); }
   window._prevSegNew = segNew;
@@ -857,7 +860,7 @@ function row(b, i, showStatus) {
     w ? `<span class="when ${w[1]}">${w[0]}</span>` : '',
     showStatus ? `<span class="pill ${STATUS[st].cls}">${STATUS[st].label}</span>` : wt ? `<span class="age${wt[1] ? ' late' : ''}">ждёт ${wt[0]}</span>` : '',
   ].join('');
-  return `<button type="button" class="row" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
+  return `<button type="button" class="row${isTmr(b) ? ' tmr' : ''}" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
     <span class="rail" style="background:${TYPE_COLOR[t] || '#2bbdee'}"></span>
     <span style="min-width:0"><span class="nm-line"><span class="nm">${esc(b.fio) || '—'}</span>${t === 'vip' ? VIP_B : ''}${srcBadge(b)}</span>
       <span class="sv" style="display:block">${esc(TYPE_LABEL[t] || t)}${b.service && b.service !== TYPE_LABEL[t] ? ' · ' + esc(b.service) : ''}</span>
@@ -884,6 +887,16 @@ modalBox.addEventListener('touchstart', (e) => { const x = e.touches[0].clientX 
 modalBox.addEventListener('touchmove', (e) => { if (swX === null) return; const dx = e.touches[0].clientX - swX; if (Math.abs(e.touches[0].clientY - swY) > Math.abs(dx) && dx < 20) { swX = null; modalBox.style.transition = ''; modalBox.style.transform = ''; return; } if (dx > 0) modalBox.style.setProperty('transform', `translateX(${dx}px)`, 'important'); }, { passive: true });
 modalBox.addEventListener('touchend', (e) => { if (swX === null) return; const dx = e.changedTouches[0].clientX - swX; swX = null; modalBox.style.transition = ''; modalBox.style.removeProperty('transform'); if (dx > 90) closeModal(); }, { passive: true });
 
+/* пилюля внутри заявки: статусы и удаление */
+const ST_NAV = { new: 'Новая', progress: 'В работе', done: 'Подтверждена', cancel: 'Отмена' };
+const stIc = (x) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x}</svg>`;
+const ST_IC = {
+  new: stIc('<path class="n1" d="M11 4l1.700 4.800L17.500 10.500l-4.800 1.700L11 17l-1.700-4.800L4.500 10.500l4.800-1.700z"/><path class="n2" d="M18.500 15.500v4M16.500 17.500h4"/>'),
+  progress: stIc('<circle cx="12" cy="12" r="8.500"/><path class="hh" d="M12 7v5l3.200 2"/>'),
+  done: stIc('<circle cx="12" cy="12" r="8.500"/><path class="ia-l" pathLength="1" d="M8.200 12.300l2.600 2.600 5-5.400"/>'),
+  cancel: stIc('<circle cx="12" cy="12" r="8.500"/><path class="ia-l" pathLength="1" d="M9.200 9.200l5.600 5.600"/><path class="ia-l ia-3" pathLength="1" d="M14.800 9.200l-5.600 5.600"/>'),
+  del: stIc('<g class="lid"><path d="M4.500 7h15M9 7V5.200A1.200 1.200 0 0 1 10.200 4h3.600A1.200 1.200 0 0 1 15 5.200V7"/></g><path d="M6.500 7l.8 11.600A1.500 1.500 0 0 0 8.800 20h6.400a1.500 1.500 0 0 0 1.500-1.400L17.500 7M10.500 11v5M13.500 11v5"/>'),
+};
 function openModal(id) {
   const b = byId[id]; if (!b) return;
   openId = id;
@@ -907,7 +920,6 @@ function openModal(id) {
     tg: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 4.3 2.9 11.5c-1 .4-1 1.6 0 1.9l4.6 1.4 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.4 4.7 3.5c.6.4 1.4.1 1.6-.6l3-14c.2-.9-.6-1.5-1.3-1z"/></svg>',
     call: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
     copy: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
-    del: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m2 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',
   };
   const tgHref = tg ? `https://t.me/${tg}` : `tg://resolve?phone=${digits}`;
 
@@ -931,10 +943,8 @@ function openModal(id) {
       </div>
       ${notes ? `<div class="m-notes d-notes">${IC.note}<span>${esc(notes)}</span></div>` : ''}
       <div class="m-rows">${rows.join('')}</div>
-      <div class="d-lbl">Статус</div>
-      <div class="d-st" id="dSt">${Object.keys(STATUS).map((k) => `<button type="button" class="${STATUS[k].cls}${k === st ? ' cur' : ''}" data-st="${k}">${STATUS[k].label}</button>`).join('')}</div>
-      <button type="button" class="d-del" id="delBtn">${ic.del} Удалить заявку</button>
-    </div>`;
+    </div>
+    <div class="d-navw"><nav class="d-nav" id="dSt" aria-label="Статус заявки">${Object.keys(STATUS).map((k) => `<button type="button" class="${k === st ? 'cur' : ''}" data-st="${k}" aria-pressed="${k === st}">${ST_IC[k]}${ST_NAV[k]}</button>`).join('')}<i class="d-sep"></i><button type="button" id="delBtn" aria-label="Удалить заявку">${ST_IC.del}Удалить</button></nav></div>`;
   modalBox.scrollTop = 0;
   overlay.classList.add('show'); lockScroll();
 
@@ -945,11 +955,11 @@ function openModal(id) {
   });
 
   $('dSt').addEventListener('click', async (e) => {
-    const btn = e.target.closest('button'); if (!btn) return;
+    const btn = e.target.closest('button[data-st]'); if (!btn) return;
     const ns = btn.dataset.st, old = b.status || 'new';
     if (ns === old) return;
-    const btns = [...$('dSt').querySelectorAll('button')];
-    btns.forEach((x) => { x.disabled = true; x.classList.toggle('cur', x === btn); });
+    const btns = [...$('dSt').querySelectorAll('button[data-st]')];
+    btns.forEach((x) => { x.disabled = true; x.classList.toggle('cur', x === btn); x.setAttribute('aria-pressed', x === btn); });
     b.status = ns; render();
     try {
       await api('status', { method: 'POST', body: { id, status: ns } });
@@ -957,7 +967,7 @@ function openModal(id) {
       toast('Статус: ' + STATUS[ns].label.toLowerCase());
     } catch (err) {
       b.status = old; render();
-      btns.forEach((x) => x.classList.toggle('cur', x.dataset.st === old));
+      btns.forEach((x) => { x.classList.toggle('cur', x.dataset.st === old); x.setAttribute('aria-pressed', x.dataset.st === old); });
       if (err.message !== 'unauthorized') toast('Не сохранилось. Проверьте интернет и попробуйте ещё раз', null, null, 4000);
     } finally { btns.forEach((x) => { x.disabled = false; }); }
   });
@@ -1070,7 +1080,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229154318';
+const ALGA_BUILD = '20261229155010';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1657,7 +1667,10 @@ body::before{background:
 .d-act.tg.ani svg{animation:iaFly .65s ease-in-out}
 .d-act[href^="tel:"].ani svg{animation:iaRing .7s ease-in-out}
 #copyPhone.ani svg rect{animation:iaCopy .5s cubic-bezier(.3,1.5,.5,1)}
-.d-del.ani svg{animation:iaShake .5s ease-in-out}
+#delBtn.ani svg{animation:iaShake .5s ease-in-out}#delBtn.ani .lid{transform-origin:0 100%;animation:iaLid .6s ease-in-out}
+#dSt .ani .n1{animation:iaTick .6s cubic-bezier(.3,1.6,.5,1)}#dSt .ani .n2{animation:iaPop .5s cubic-bezier(.3,1.6,.5,1) .15s both}
+#dSt .ani .hh{transform-box:view-box;transform-origin:12px 12px;animation:iaTurn .8s cubic-bezier(.3,1.2,.5,1)}
+@keyframes iaLid{0%,100%{transform:none}40%{transform:translateY(-2px) rotate(-14deg)}}
 @keyframes iaDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes iaPop{from{transform:scale(0)}to{transform:none}}
 @keyframes iaHop{0%,100%{transform:none}40%{transform:translateY(-2.5px)}}
@@ -1700,7 +1713,7 @@ document.addEventListener('click',function(e){try{if(navigator.vibrate&&e.isTrus
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setInterval(place,2000);
 }catch(e){}})();
 document.addEventListener('click',function(e){try{
-  var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,.d-del');if(!b)return;
+  var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,#dSt button');if(!b)return;
   var nav=b.getAttribute('data-nav');
   setTimeout(function(){
     if(nav)b=document.querySelector('#vCal [data-nav="'+nav+'"]')||b; /* календарь после листания рисуется заново */
@@ -1805,8 +1818,26 @@ html body .alga-admin .list{gap:10px!important}
 html body .alga-admin .row{background:#f4f8fa!important;border:0!important;border-radius:18px!important;padding:16px 16px 16px 34px!important}
 html body .alga-admin .row .rail{left:16px!important;top:25px!important}
 html body .alga-admin .list-head{margin-bottom:10px!important}
+/* поездка завтра: заявка в работе подсвечена */
+html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0 0 1.5px #f0b35a!important}
+.row.tmr .when{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:99px;background:#e8912a!important;color:#fff!important;font-weight:700!important}
+.row.tmr .when::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:tmrP 1.6s ease-in-out infinite}
+.alga-admin .seg .tmr-b{position:absolute;top:-9px;right:-3px;z-index:2;font:700 9.5px/1 var(--body);padding:4px 6px;border-radius:99px;background:#e8912a;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none;animation:tmrB 2.4s ease-in-out infinite}
+@keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
+/* пилюля внутри заявки */
+.alga-modal{display:flex!important;flex-direction:column;padding-bottom:0!important}.alga-modal>*{flex:none}
+.d-navw{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:26px 14px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none;background:linear-gradient(to top,#fff 30%,rgba(255,255,255,0))}
+.d-nav{position:relative;pointer-events:auto;display:flex;align-items:center;max-width:440px;margin:0 auto;padding:5px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(228,243,249,.7));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(14,95,118,.06),0 12px 30px -12px rgba(16,48,58,.35)}
+.d-nav button{flex:1 1 auto;min-width:0;height:52px;padding:0 4px;border:0;border-radius:21px;background:none;color:#5f7d87;font:600 10.5px/1 var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
+.d-nav button:active{transform:scale(.94)}.d-nav svg{width:22px;height:22px;overflow:visible}
+.d-nav .cur{background:rgba(255,255,255,.92);box-shadow:0 2px 10px -3px rgba(10,65,80,.28)}
+.d-nav .cur[data-st=new]{color:#c27a14}.d-nav .cur[data-st=progress]{color:#0f7fa6}.d-nav .cur[data-st=done]{color:#178a55}.d-nav .cur[data-st=cancel],.d-nav #delBtn{color:#c9483f}
+.d-nav .d-sep{flex:none;width:1px;height:26px;margin:0 3px;background:rgba(14,95,118,.16)}
+@media(max-width:350px){.d-navw{padding-left:8px;padding-right:8px}.d-nav button{font-size:9.4px;padding:0 2px}}
+.alga-modal-overlay.show ~ .alga-toast{bottom:calc(env(safe-area-inset-bottom) + 92px)!important}
 /* вкладки статусов на светлых плашках, как заявки */
-html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:4px 0 8px!important}
+html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:10px 0 8px!important}
 html body .alga-admin .seg button{flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0;padding:10px 2px 9px!important;border:0!important;border-radius:16px!important;background:#f4f8fa!important;font-size:12.5px!important;white-space:nowrap;color:#5f7d87!important}
 html body .alga-admin .seg button b{font-family:var(--head)!important;font-size:19px!important;font-weight:600!important;line-height:1.1;color:#5f7d87!important;transform:none}
 html body .alga-admin .seg button.on{background:#d8ecf3!important;color:#0e4f62!important}

@@ -201,15 +201,25 @@ body.vipb{--bg:#0b1216;--card:#131d22;--tx:#f5f1e8;--mu:#b3b1a8;--ln:#39362b;--a
 @media(max-width:350px){#home .tile.ph{padding-left:12px;padding-right:8px}#home .tile.ph b{font-size:16px;white-space:nowrap}}
 /* нижнее меню: матовое стекло */
 html,body{overflow-x:clip}
-.nav{--nb:calc(14px + env(safe-area-inset-bottom) + var(--tg-safe-area-inset-bottom,0px));position:fixed;left:28px;right:28px;bottom:var(--nb);max-width:400px;margin:0 auto;z-index:80;display:flex;padding:5px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(228,243,249,.7));-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 12px 34px -12px rgba(10,50,65,.38);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
-.nav button{flex:1 1 0;min-width:0;height:47px;padding:0;border:0;border-radius:19px;background:none;color:#4f6f7a;font:600 10px/1 Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer;transition:background .25s,color .25s,transform .15s}
-.nav button:active{transform:scale(.94)}.nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.nav .on{color:#0e5f76;background:rgba(255,255,255,.85);box-shadow:0 2px 10px -3px rgba(10,65,80,.25)}
-.nav [data-k=tour]{color:#fff;background:linear-gradient(160deg,#1c87a3,#0e5f76);box-shadow:0 6px 14px -6px rgba(14,95,118,.7)}
+.nav{--nb:calc(14px + env(safe-area-inset-bottom) + var(--tg-safe-area-inset-bottom,0px));--i:0;position:fixed;left:18px;right:18px;bottom:var(--nb);max-width:420px;margin:0 auto;z-index:80;display:flex;padding:5px;border-radius:99px;background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9);box-shadow:inset 0 0 0 .5px rgba(14,95,118,.14),inset 0 1px 0 rgba(255,255,255,.95),0 1px 3px rgba(10,50,65,.06),0 18px 40px -16px rgba(10,50,65,.34);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.nav::before{content:'';position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/5);border-radius:99px;background:rgba(14,95,118,.085);transform:translateX(calc(var(--i)*100%));transition:transform .42s cubic-bezier(.3,1.25,.4,1),opacity .2s}.nav.none::before{opacity:0}
+.nav button{position:relative;flex:1 1 0;min-width:0;height:52px;padding:0;border:0;background:none;color:#7b929b;font:500 10px/1 Manrope,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;white-space:nowrap;cursor:pointer;transition:color .25s}
+.nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible;transition:transform .2s}.nav button:active svg{transform:scale(.88)}
+.nav .on{color:#0e5f76;font-weight:600}.nav [data-k=tour]{color:#0e7f9d;font-weight:600}.nav [data-k=tour] .nd{transform-origin:12px 12px;animation:nvIdle 7s ease-in-out 2s infinite}
+.nav .go .nh{animation:nvHop .5s cubic-bezier(.3,1.5,.5,1)}.nav .go .nr{stroke-dasharray:1;animation:nvDraw .5s ease-out both}
+.nav [data-k=tour].go .nd{animation:nvSpin .8s cubic-bezier(.3,1.2,.5,1)}
+.nav .go .nb{transform-origin:12px 18px;animation:nvRock .9s ease-in-out}.nav .go .nw{animation:nvWave .9s ease-in-out}
+.nav .go .np{transform-origin:12px 14px;animation:nvPop .5s cubic-bezier(.3,1.6,.5,1)}
+.nav .go .nt{animation:nvType .5s ease-in-out}.nav .go .nt+.nt{animation-delay:.1s}.nav .go .nt+.nt+.nt{animation-delay:.2s}
+@keyframes nvHop{0%,100%{transform:none}40%{transform:translateY(-3px)}}@keyframes nvDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes nvIdle{0%,82%,100%{transform:none}87%{transform:rotate(38deg)}92%{transform:rotate(-16deg)}96%{transform:rotate(7deg)}}@keyframes nvSpin{to{transform:rotate(360deg)}}
+@keyframes nvRock{0%,100%{transform:none}25%{transform:rotate(-9deg)}55%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}}@keyframes nvWave{0%,100%{transform:none}50%{transform:translateX(-2.5px)}}
+@keyframes nvPop{0%{transform:scaleY(.6)}100%{transform:none}}@keyframes nvType{0%,100%{transform:none}50%{transform:translateY(-2.5px)}}
+@media(prefers-reduced-motion:reduce){.nav *,.nav::before{animation:none!important;transition:none!important}}
 .nav.off{transform:translateY(150%);opacity:0;pointer-events:none;visibility:hidden;transition:transform .3s,opacity .25s,visibility 0s .3s}
 .navf{position:fixed;left:0;right:0;bottom:0;height:calc(var(--tg-safe-area-inset-bottom,0px) + env(safe-area-inset-bottom) + 74px);z-index:79;pointer-events:none;background:linear-gradient(to top,var(--bg),transparent)}.nav.off+.navf{display:none}
-@media(max-width:350px){.nav{left:14px;right:14px;padding:4px}.nav button{font-size:9.4px}}
-@media(prefers-color-scheme:dark){.nav{background:linear-gradient(180deg,rgba(24,56,67,.82),rgba(13,39,48,.78));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 12px 34px -12px rgba(0,0,0,.6)}.nav button{color:#9fbcc6}.nav [data-k=tour]{color:#fff}.nav .on{color:#e9f4f7;background:rgba(255,255,255,.13);box-shadow:none}}
+@media(max-width:350px){.nav{left:10px;right:10px}.nav button{font-size:9.4px}}
+@media(prefers-color-scheme:dark){.nav{background:rgba(16,44,54,.76);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -16px rgba(0,0,0,.7)}.nav::before{background:rgba(255,255,255,.1)}.nav button{color:#8fabb5}.nav .on{color:#eef7fa}.nav [data-k=tour]{color:#7fd6f2}}
 /* карточки в списках: тише */
 .c .l{display:none}.c p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.c .acts .btn.g{border-color:transparent;background:none}
 /* ровная вёрстка на всех телефонах */
@@ -784,15 +794,19 @@ function aqIsOpen(){return !!(AQ&&AQ.ctl.isOpen())}
 /* нижнее меню: Главная · Тур · Экскурсии · Отели · Вопрос. Видно на главной и в списках, на формах прячется */
 var NAVK='';
 function aqFabSync(){var f=document.getElementById('nav');if(!f)return;var on=document.querySelector('.v.on'),id=on?on.id:'home';
- f.classList.toggle('off',!(/^(home|list)$/.test(id)&&!(AQ&&!AQ.w.hidden)));var k=id==='list'?NAVK:'home';
- [].forEach.call(f.children,function(b){var y=b.dataset.k===k;b.classList.toggle('on',y);if(y!==(b.getAttribute('aria-current')==='page')){if(y)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}})}
+ f.classList.toggle('off',!(/^(home|list)$/.test(id)&&!(AQ&&!AQ.w.hidden)));var k=id==='list'?NAVK:'home',B=f.querySelectorAll('button'),n=-1;
+ [].forEach.call(B,function(b,i){if(b.dataset.k===k)n=i;var y=b.dataset.k===k;b.classList.toggle('on',y);if(y!==(b.getAttribute('aria-current')==='page')){if(y)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}});f.classList.toggle('none',n<0);if(n>=0)f.style.setProperty('--i',n)}
 function navGo(k){try{aqTg().HapticFeedback.impactOccurred('light')}catch(e){}
  if(k==='ask')return askOpen();if(k==='excursions'||k==='hotels')return list(k);
  if(k==='tour')return openForm('author');
  if(document.getElementById('home').classList.contains('on'))scrollTo({top:0,behavior:'smooth'});else show('home')}
 document.addEventListener('DOMContentLoaded',function(){var f=document.createElement('nav');f.id='nav';f.className='nav off';f.setAttribute('aria-label',aqTx('Меню','Menu'));
- f.innerHTML=[['home',aqTx('Главная','Home'),'<path d="M4 11l8-7 8 7v8.5a1.500 1.500 0 0 1-1.500 1.500H15v-6H9v6H5.500A1.500 1.500 0 0 1 4 19.500z"/>'],['tour',aqTx('Тур','Tour'),'<circle cx="12" cy="12" r="9"/><path d="M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z"/>'],['excursions',aqTx('Экскурсии','Excursions'),'<path d="M2 12c3-5 8-7 13-5l5-3v16l-5-3c-5 2-10 0-13-5z"/><path d="M15 11h.01"/>'],['hotels',aqTx('Отели','Hotels'),'<path d="M3 18v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6M3 15h18M6 10V7a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v3"/>'],['ask',aqTx('Вопрос','Ask'),'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/>']].map(function(x){return '<button type="button" data-k="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[2]+'</svg>'+x[1]+'</button>'}).join('');
- f.onclick=function(e){var b=e.target.closest('button');if(b)navGo(b.dataset.k)};document.body.appendChild(f);var g=document.createElement('div');g.className='navf';document.body.appendChild(g);
+ f.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="nvg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2bbdee"/><stop offset="1" stop-color="#0e5f76"/></linearGradient></svg>'+[['home',aqTx('Главная','Home'),'<g class="nh"><path d="M4 11.200L12 4.500l8 6.700V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path class="nr" pathLength="1" d="M9.500 15.500c1.500 1.200 3.500 1.200 5 0"/></g>'],
+  ['tour',aqTx('Тур','Tour'),'<circle cx="12" cy="12" r="10.500" fill="url(#nvg)" stroke="none"/><path class="nd" d="M16.200 7.800l-2.600 5.800-5.800 2.600 2.600-5.800z" fill="#fff" stroke="#fff" stroke-width=".8"/>'],
+  ['excursions',aqTx('Экскурсии','Excursions'),'<g class="nb"><path d="M12.500 3.500v11.300M12.500 4.500c3.300 2 5.300 5.200 5.800 8.300h-5.800M10.200 7c-1 2.400-2.500 4.300-4.400 5.800h4.400z"/><path d="M4.500 15.200h15l-1.300 2.600"/><path d="M4.500 15.200l1.200 2.500"/></g><path class="nw" d="M3 20.200c1.500 1 3 1 4.500 0s3-1 4.500 0 3 1 4.500 0 3-1 4.500 0"/>'],
+  ['hotels',aqTx('Отели','Hotels'),'<path d="M3.500 19v-4.500a2.500 2.500 0 0 1 2.500-2.500h12a2.500 2.500 0 0 1 2.500 2.500V19M3.500 16.500h17"/><g class="np"><path d="M5.800 12V7.800A2.300 2.300 0 0 1 8.100 5.500h7.800a2.300 2.300 0 0 1 2.300 2.300V12"/><path d="M8.500 12v-1a1.300 1.300 0 0 1 1.300-1.300h4.400a1.300 1.300 0 0 1 1.300 1.300v1"/></g>'],
+  ['ask',aqTx('Вопрос','Ask'),'<path d="M12 4.500c4.700 0 8.500 3.200 8.500 7.200s-3.800 7.200-8.500 7.200c-1 0-2-.1-2.900-.4L5 20l.8-3.300c-1.400-1.300-2.300-3-2.300-5 0-4 3.800-7.200 8.500-7.200z"/>'+[8.5,12,15.500].map(function(x){return '<circle class="nt" cx="'+x+'" cy="11.700" r="1" fill="currentColor" stroke="none"/>'}).join('')]].map(function(x){return '<button type="button" data-k="'+x[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+x[2]+'</svg>'+x[1]+'</button>'}).join('');
+ f.onclick=function(e){var b=e.target.closest('button');if(!b)return;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');setTimeout(function(){b.classList.remove('go')},1000);navGo(b.dataset.k)};document.body.appendChild(f);var g=document.createElement('div');g.className='navf';document.body.appendChild(g);
  new MutationObserver(aqFabSync).observe(document.body,{subtree:true,attributes:true,attributeFilter:['class']});setTimeout(aqFabSync,400)});
 </script>
 </head><body>
