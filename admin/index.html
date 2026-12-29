@@ -1133,7 +1133,7 @@ $('vStats').addEventListener('click', (e) => {
 });
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229162549';
+const ALGA_BUILD = '20261229163513';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1196,6 +1196,14 @@ $('searchInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e
 
 /* число сегодняшнего дня в иконке календаря; обновляется после полуночи */
 /* дата слева от поиска: при смене дня цифры прокручиваются, список пересчитывается */
+/* насколько список заехал под прилипшее верхнее меню */
+(function () {
+  const seg = $('seg'), lh = $('lh'); let raf = 0;
+  const f = () => { raf = 0; if (!lh.offsetParent) return; const gap = parseFloat(getComputedStyle(lh).marginBottom) || 0;
+    seg.style.setProperty('--sf', Math.max(0, Math.min(1, (seg.getBoundingClientRect().top - lh.getBoundingClientRect().bottom - gap) / 28)).toFixed(2)); };
+  const q = () => { if (!raf) raf = requestAnimationFrame(f); };
+  window.addEventListener('scroll', q, { passive: true }); window.addEventListener('resize', q); new ResizeObserver(q).observe($('list'));
+})();
 let _dayKey = '';
 function setCalDay() {
   const d = new Date(), t = $('calDay'); if (t) t.textContent = d.getDate();
@@ -1887,18 +1895,24 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 @keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
 /* дата слева, поиск справа */
-.lh{position:relative;height:50px;margin-bottom:20px}
-.ld{position:absolute;left:0;top:0;height:50px;display:flex;align-items:center;gap:11px;color:#0e2f3a;transform-origin:0 50%;transition:opacity .22s ease .1s,transform .42s cubic-bezier(.3,1,.4,1)}
-.ld-n{display:flex;font:400 50px/50px var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
-.ld-n span{display:block;height:50px;overflow:hidden}.ld-n i{display:block;font-style:normal;background:linear-gradient(160deg,#0e5f76 15%,#1a9fd0 85%) 0 0/100% 50px;-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(calc(var(--d)*-50px));animation:ldRoll .9s cubic-bezier(.2,.9,.25,1) calc(var(--i)*.09s) backwards}
+.lh{position:relative;--h:36px;height:40px;margin-bottom:14px}
+.ld{position:absolute;left:0;top:0;height:40px;display:flex;align-items:center;gap:9px;color:#0e2f3a;transform-origin:0 50%;transition:opacity .22s ease .1s,transform .42s cubic-bezier(.3,1,.4,1)}
+.ld-n{display:flex;font:400 36px/var(--h) var(--head);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ld-n span{display:block;height:var(--h);overflow:hidden}.ld-n i{display:block;font-style:normal;background:linear-gradient(160deg,#0e5f76 15%,#1a9fd0 85%) 0 0/100% var(--h);-webkit-background-clip:text;background-clip:text;color:transparent;transform:translateY(calc(var(--d)*-1*var(--h)));animation:ldRoll .9s cubic-bezier(.2,.9,.25,1) calc(var(--i)*.09s) backwards}
 @keyframes ldRoll{from{transform:translateY(0)}}
-.ld-t b{display:block;font:500 19px/1.1 var(--head)}.ld-t small{display:block;margin-top:4px;font:500 13px/1.1 var(--body);color:#7d949c}
+.ld-t b{display:block;font:500 15.5px/1.1 var(--head)}.ld-t small{display:block;margin-top:3px;font:500 11.5px/1.1 var(--body);color:#7d949c}
 .lh.open .ld{opacity:0;transform:translateX(-26px) scale(.96);pointer-events:none;transition-delay:0s}
-html body .alga-admin .lh .search{position:absolute;right:0;top:2px;width:118px;margin:0;cursor:text;transition:width .42s cubic-bezier(.3,1,.4,1),background-color .3s,box-shadow .3s!important;overflow:hidden}
+html body .alga-admin .lh .search{position:absolute;right:0;top:1px;width:96px;height:38px!important;border-radius:13px!important;padding:0 4px 0 12px;gap:7px;margin:0;cursor:text;transition:width .42s cubic-bezier(.3,1,.4,1),background-color .3s,box-shadow .3s!important;overflow:hidden}
 html body .alga-admin .lh.open .search{width:100%;background:#fff!important;box-shadow:inset 0 0 0 1.5px #1a9fd0,0 10px 26px -16px rgba(10,65,80,.5)!important}
 .lh .search svg{flex:none}.lh.open .search>svg *{stroke:#1a9fd0}
 .lh .search-clear.show{animation:lhX .3s ease .16s backwards}@keyframes lhX{from{opacity:0;transform:scale(.4)}}
-@media(max-width:350px){html body .alga-admin .lh .search{width:104px;padding-left:12px;padding-right:4px;gap:8px}.ld-n{font-size:44px}.ld-t b{font-size:17px}.ld{gap:9px}}
+@media(max-width:350px){html body .alga-admin .lh .search{width:92px}}
+.lh .search>svg{width:15px;height:15px}html body .alga-admin .lh .search input{height:36px!important}.lh:not(.open) .search input::placeholder{font-size:14px}
+/* список уходит в блюр под кромкой верхнего меню; --sf растёт от 0 до 1, когда меню прилипло */
+html body .alga-admin .seg{box-shadow:22px 0 0 #fff,-22px 0 0 #fff!important}html body::before{z-index:21!important}
+.alga-admin .seg::before,.alga-admin .seg::after{content:'';position:absolute;left:-22px;right:-22px;top:100%;height:38px;pointer-events:none;opacity:var(--sf,0)}
+.alga-admin .seg::before{background:linear-gradient(#fff 0,rgba(255,255,255,.72) 42%,rgba(255,255,255,0) 100%);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+.alga-admin .seg::after{-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);-webkit-mask-image:linear-gradient(#000 25%,transparent 75%);mask-image:linear-gradient(#000 25%,transparent 75%)}
 @media(prefers-reduced-motion:reduce){.ld,.ld-n i,html body .alga-admin .lh .search,.lh .search-clear.show{transition:none!important;animation:none!important}}
 /* статистика */
 .st-per{display:flex;padding:4px;border-radius:17px;background:#eef4f7;margin-bottom:26px}
