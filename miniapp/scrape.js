@@ -88,6 +88,74 @@ function tourDates(html) {
   return tourDatesFrom(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '));
 }
 
+// Сезоны отеля: заголовок с датами («С 21 ДЕКАБРЯ ПО 10 ЯНВАРЯ 2027 ГОДА») и первая картинка под ним — таблица цен.
+// Берём с русской страницы для обоих языков: на английской даты в заголовках не обновляются.
+const MON = ['янв', 'фев', 'мар', 'апр', 'ма', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const MRU = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const MEN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function seasonRange(text, now = new Date()) {
+  const M = '(янв|фев|мар|апр|ма[йя]|июн|июл|авг|сен|окт|ноя|дек)[а-я]*\\.?';
+  let t = clean(text).toLowerCase().replace(/&mdash;|&ndash;|[—–−]/g, '-');
+  t = t.replace(/(\d{1,2})[./](\d{1,2})(?:[./](\d{4}|\d{2}))?(?!\d)/g, (_, d, m, y) => `${d} ${(MRU[m - 1] || '?')}${y ? ' ' + (y.length === 2 ? '20' + y : y) : ''}`);
+  t = t.replace(new RegExp('(^|\\D)(\\d{1,2})\\s*(-|по|до)\\s*(\\d{1,2})\\s+' + M, 'g'), '$1$2 $5 $3 $4 $5'); // «с 1 по 31 января»
+  const p = [...t.matchAll(new RegExp('(\\d{1,2})\\s+' + M + '(?:\\s+(20\\d\\d))?', 'g'))]
+    .map((m) => ({ d: +m[1], m: MON.findIndex((x, i) => (i === 4 ? /^ма[йя]$/.test(m[2]) : x === m[2])), y: +m[3] || 0 }));
+  if (p.length !== 2) return null;
+  const [a, b] = p, wrap = a.m > b.m || (a.m === b.m && a.d > b.d) ? 1 : 0;
+  if (!b.y) { // года нет — ближайший ещё не закончившийся сезон
+    b.y = a.y ? a.y + wrap : now.getFullYear();
+    if (!a.y && new Date(Date.UTC(b.y, b.m, b.d + 1)) < now) b.y++;
+  }
+  if (!a.y) a.y = b.y - wrap;
+  const iso = (x) => `${x.y}-${String(x.m + 1).padStart(2, '0')}-${String(x.d).padStart(2, '0')}`;
+  const real = (x) => { const v = new Date(iso(x) + 'T00:00:00Z'); return !isNaN(v) && v.getUTCDate() === x.d; };
+  if (!real(a) || !real(b) || iso(a) >= iso(b)) return null;
+  const ya = a.y !== b.y && b.y - a.y > 1 ? ' ' + a.y : '';
+  return { start: iso(a), end: iso(b), ru: `С ${a.d} ${MRU[a.m]}${ya} по ${b.d} ${MRU[b.m]} ${b.y}`, en: `${MEN[a.m]} ${a.d}${ya && ',' + ya} – ${MEN[b.m]} ${b.d}, ${b.y}` };
+}
+function seasons(html) {
+  const out = [];
+  let cur = null;
+  const re = /<h[1-4]\b[^>]*>([\s\S]*?)<\/h[1-4]>|<img\b[^>]*>/g;
+  let m;
+  while ((m = re.exec(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')))) {
+    if (m[1] !== undefined) {
+      const h = clean(m[1]);
+      if (h) { cur = seasonRange(h); if (!cur && /\d/.test(h) && /янв|фев|март|апр|ма[йя]|июн|июл|авг|сент|окт|нояб|дек/i.test(h)) console.log('::warning::Не понял даты сезона: ' + h.slice(0, 80)); }
+      continue;
+    }
+    if (!cur) continue;
+    const src = (/\bdata-src="([^"]+)"/.exec(m[0]) || /\ssrc="([^"]+)"/.exec(m[0]) || [])[1] || '';
+    if (!/^(https?:)?\/\/[^/]*wfolio\./.test(src)) continue;
+    // адрес CDN зависит от того, откуда открыли сайт; i.wfolio.ru отдаёт те же файлы всем
+    out.push({ ...cur, img: src.replace(/&amp;/g, '&').replace(/^(https?:)?\/\/[^/]+/, 'https://i.wfolio.ru') });
+    cur = null;
+  }
+  return out.sort((a, b) => (a.start < b.start ? -1 : 1));
+}
+const slug = (u) => u.toLowerCase().replace(/\/+$/, '').split('/').pop();
+// Отель не прочитался — остаются его сезоны из прошлого data.json, остальные данные обновляются как обычно
+async function addSeasons(data) {
+  let old = {};
+  try { for (const h of JSON.parse(fs.readFileSync(OUT, 'utf8')).ru.hotels) if (h.seasons) old[slug(h.url)] = h.seasons; } catch (e) {}
+  const got = {};
+  await Promise.all(data.ru.hotels.map(async (h) => {
+    const k = slug(h.url);
+    try {
+      got[k] = seasons(await get(new URL(h.url).pathname));
+      if (!got[k].length) throw new Error('не найдено ни одного сезона');
+    } catch (e) {
+      got[k] = old[k];
+      console.log(`::warning::Сезоны ${k}: ${e.message}${old[k] ? ', оставлены прежние' : ''}`);
+    }
+  }));
+  for (const l of ['ru', 'en']) for (const h of data[l].hotels) {
+    const s = got[slug(h.url)];
+    if (s && s.length) h.seasons = s;
+  }
+  return Object.values(got).reduce((n, s) => n + (s ? s.length : 0), 0);
+}
+
 async function lang(prefix) {
   const [exc, hot, tours] = await Promise.all(['/ekskursii', '/bron-oteley', '/avtorskie-tury'].map((p) => get(prefix + p)));
   const e = cards(exc), h = cards(hot);
@@ -100,9 +168,11 @@ async function lang(prefix) {
 (async () => {
   try {
     const data = { updated: new Date().toISOString(), ru: await lang(''), en: await lang('/en') };
+    const ns = await addSeasons(data);
     fs.writeFileSync(OUT, JSON.stringify(data, null, 1) + '\n');
-    console.log(`ok: ${data.ru.excursions.length} экскурсий, ${data.ru.hotels.length} отелей, ${data.ru.tours.dates.length} дат тура`);
+    console.log(`ok: ${data.ru.excursions.length} экскурсий, ${data.ru.hotels.length} отелей, ${data.ru.tours.dates.length} дат тура, ${ns} сезонов отелей`);
   } catch (e) {
     console.error('Не обновлено, оставлен прежний data.json:', e.message);
+    process.exitCode = 1; // чтобы сбой был виден в GitHub Actions, а не выглядел успехом
   }
 })();

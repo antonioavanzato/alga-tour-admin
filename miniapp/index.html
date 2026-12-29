@@ -849,7 +849,7 @@ function brand(){const h=new Date().getHours();const [t,k]=h>=5&&h<11?[29,'m']:h
 function card(c,kind,i){return `<div class="c tap" onclick="if(!event.target.closest('button,a'))this.querySelector('.acts .btn.g').click()">${c.img?`<img src="${esc(c.img)}" alt="" loading="lazy">`:''}<div class="b">
   <div class="l">${esc(c.label)}</div><h3>${esc(c.title)}</h3><p>${esc(c.text)}</p>
   <div class="pr">${c.price?`<small>${T.from}</small> ${esc(c.price)} <small>${T.pp}</small>${c.kids?`<br><small>${esc(c.kids)}</small>`:''}`:''}</div>
-  <div class="acts"><button class="btn g" onclick="${kind==='excursions'&&XD[xSlug(c)]?`openExc(${i})`:kind==='hotels'&&HD[xSlug(c)]?`openHotel(${i})`:kind==='resorts'?`openResort(${i})`:`openUrl('${esc(c.url)}')`}">${T.more}</button> <button class="btn" onclick="openForm('${kind==='hotels'?'hotel':kind==='resorts'?'resort':'excursion'}',${i})">${T.book}</button></div></div></div>`}
+  <div class="acts"><button class="btn g" onclick="${kind==='excursions'&&XD[xSlug(c)]?`openExc(${i})`:kind==='hotels'&&hD(c)?`openHotel(${i})`:kind==='resorts'?`openResort(${i})`:`openUrl('${esc(c.url)}')`}">${T.more}</button> <button class="btn" onclick="openForm('${kind==='hotels'?'hotel':kind==='resorts'?'resort':'excursion'}',${i})">${T.book}</button></div></div></div>`}
 function list(kind){const arr=kind==='resorts'?resCards():(D&&D[L][kind])||[];
   $('list').innerHTML=`<button class="back" onclick="show('home')">${T.back}</button><h2>${kind==='hotels'?T.hot:kind==='resorts'?T.res:T.exc}</h2>${arr.map((c,i)=>card(c,kind,i)).join('')}${tourPromo()}${contacts()}`;show('list')}
 /* Поделиться и Instagram — как в мини-приложении Avanzato */
@@ -1075,9 +1075,13 @@ const HTERMS={ru:['Предоплата за тур 20% от общей стои
  en:['Prepayment for the tour is 20% of the total cost.','50 USD non-refundable, even if the booking is canceled.']}[L];
 const HT={ru:{seas:'Цены по сезонам',hint:'Нажмите на таблицу, чтобы увеличить',pay:'Предоплата',gal:'Фото'},en:{seas:'Rates by season',hint:'Tap the table to enlarge',pay:'Prepayment',gal:'Photos'}}[L];
 let hFrom='home',hCur=0;
+/* Данные отеля: сезоны с сайта (data.json, c.seasons), нет их — запасные из HD. Прошедшие не показываем, если есть действующие */
+function hD(c){const h=HD[xSlug(c)],ss=c.seasons&&c.seasons.length?c.seasons:h&&h.seasons;if(!ss||!ss.length)return null;
+  const t=todayL(),live=ss.filter((s)=>{const r=hR(s);return !r||r[1]>=t});return {seasons:live.length?live:ss,gal:(h&&h.gal)||[]}}
+const hR=(s)=>s.start&&s.end?[s.start,s.end]:hRange(s.en);
 /* первый ещё не закончившийся сезон; даты не разобрались — первый в списке, все прошли — последний */
-function hNow(ss){const t=todayL(),r=ss.map((s)=>hRange(s.en)),k=r.findIndex((x)=>!x||x[1]>=t);return k<0?ss.length-1:k}
-function openHotel(i){const c=((D&&D[L].hotels)||[])[i];if(!c)return;const H=HD[xSlug(c)];if(!H){openUrl(c.url);return}
+function hNow(ss){const t=todayL(),r=ss.map(hR),k=r.findIndex((x)=>!x||x[1]>=t);return k<0?ss.length-1:k}
+function openHotel(i){const c=((D&&D[L].hotels)||[])[i];if(!c)return;const H=hD(c);if(!H){openUrl(c.url);return}
   hap();hFrom=document.querySelector('.v.on').id;hCur=hNow(H.seasons);
   $('xd').innerHTML=`<button class="back" onclick="show(hFrom)">${T.back}</button>
   <div class="xh">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div class="xht"><div class="l">${esc(c.label)}</div><h2>${esc(c.title)}</h2></div></div>
@@ -1096,14 +1100,14 @@ function hRange(t){const M={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:
   const m=String(t).toLowerCase().match(/([a-z]{3})[a-z]*\.?\s+(\d{1,2})\D+?([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(20\d\d)/);if(!m||!M[m[1]]||!M[m[3]])return null;
   const y2=+m[5],y1=M[m[1]]>M[m[3]]?y2-1:y2,p=(x)=>String(x).padStart(2,'0');
   return [y1+'-'+p(M[m[1]])+'-'+p(m[2]),y2+'-'+p(M[m[3]])+'-'+p(m[4])]}
-function hBook(i){const H=HD[xSlug(D[L].hotels[i])],r=H&&H.seasons[hCur]&&hRange(H.seasons[hCur].en);
+function hBook(i){const H=hD(D[L].hotels[i]),r=H&&H.seasons[hCur]&&hR(H.seasons[hCur]);
   if(!r){openForm('hotel',i);return}const add=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
   const tom=add(todayL(),1);if(r[1]<=tom){openForm('hotel',i);return}
   const ci=r[0]>tom?r[0]:tom,co=add(ci,7)<r[1]?add(ci,7):r[1];
   openForm('hotel',i,ci,co)}
-function hSeason(i,k,el){hCur=k;document.querySelectorAll('.hs .chip').forEach((c)=>c.classList.toggle('on',c===el));$('hpr').src=HD[xSlug(D[L].hotels[i])].seasons[k].img;hap()}
+function hSeason(i,k,el){hCur=k;document.querySelectorAll('.hs .chip').forEach((c)=>c.classList.toggle('on',c===el));$('hpr').src=hD(D[L].hotels[i]).seasons[k].img;hap()}
 /* Увеличение: таблица цен текущего сезона или фото галереи */
-function hZoom(i,k){const H=HD[xSlug(D[L].hotels[i])];const g=k==null?H.seasons.map((s)=>s.img):H.gal;let n=k==null?hCur:k;const w=document.createElement('div');w.className='xz';
+function hZoom(i,k){const H=hD(D[L].hotels[i]);const g=k==null?H.seasons.map((s)=>s.img):H.gal;let n=k==null?hCur:k;const w=document.createElement('div');w.className='xz';
   const draw=()=>{w.innerHTML=`<img src="${esc(g[n])}" alt="">${g.length>1?`<span class="xzc">${n+1} / ${g.length}</span>`:''}<button class="xzx" aria-label="close">×</button>`};draw();
   zSwipe(w,g.length,(d)=>{n=(n+d+g.length)%g.length;draw()});
   w.onclick=(e)=>{if(e.target.tagName!=='IMG'||g.length<2){w.remove();return}n=(n+1)%g.length;draw()};
@@ -1181,5 +1185,7 @@ fetch('data.json?'+Date.now().toString().slice(0,-5)).then((r)=>r.json()).then((
 fetch('https://script.google.com/macros/s/AKfycbzkJYlcK_Ha1DBa8jGYEWHyRL_6MktRm6qytWjEXiA0BDckH4ahVRSikz_nTm1JUMMQ/exec?a=data').then((r)=>r.json()).then((g)=>{if(!g||!g.ru||!g.updated)return;
   const old=D;if(old&&new Date(old.updated)>new Date(g.updated))return;
   if(old)for(const l of['ru','en'])for(const k of['excursions','hotels'])(g[l][k]||[]).forEach((c)=>{if(!c.img){const o=(old[l][k]||[]).find((x)=>x.url===c.url);if(o)c.img=o.img}});
+  /* сезонов отелей в Google-скрипте нет — берём из data.json; даты тура пустые — оставляем прежние */
+  if(old)for(const l of['ru','en']){g[l].hotels.forEach((c)=>{const o=(old[l].hotels||[]).find((x)=>xSlug(x)===xSlug(c));if(o&&o.seasons&&!c.seasons)c.seasons=o.seasons});if(!g[l].tours||!(g[l].tours.dates||[]).length)g[l].tours=old[l].tours}
   D=g;if(document.querySelector('.v.on').id==='home')home()}).catch(()=>{});});
 </script></body></html>

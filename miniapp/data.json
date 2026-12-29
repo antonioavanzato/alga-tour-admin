@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29T10:26:46.176Z",
+ "updated": "2026-12-29T14:20:10.954Z",
  "ru": {
   "excursions": [
    {
@@ -50,7 +50,30 @@
     "text": "Свободные даты и сезонные цены на 2026–2027 год. Бронирование напрямую через ALGA на острове Маафуши.",
     "price": "",
     "img": "https://i.wfolio.ru/x/zfNWg0RActCaYvCdP8NS6h3QcKqIOO7I/oVCmpsR2A0_zCBuWQbm7dJYwNQ6ysoqE/fOY0BQUm2Gqirsm9bnb7xaWAla8e4ykn/xmv9yVvRY6kGoNtbUxJHp2w_aQk8teYm/-c-naT0NRmK9AqWUYOZjRw.jpg",
-    "url": "https://alga-tour.com/otel-kaani-palm-hotel"
+    "url": "https://alga-tour.com/otel-kaani-palm-hotel",
+    "seasons": [
+     {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "ru": "С 21 декабря по 10 января 2027",
+      "en": "December 21 – January 10, 2027",
+      "img": "https://i.wfolio.ru/x/buFIG_PAaG3V1ZVSxe2V6ItN_b_9Yvvx/YSUJ3AwCIPnInjKEN_-dbV3EfcD41g-W/oUQ1Qx3KCKhb5QZe6iHQDmDXvHT1oT55/ags20DBZllLBJjfzCAtXdcRWFNSqTgnN/2QrtX0qdPhLzvCOK9Yd5gEsjUuAodPEV/uUR_CvhT9XzlVZORt3F8UhrMP5vm-2Ca.png"
+     },
+     {
+      "start": "2027-01-11",
+      "end": "2027-04-30",
+      "ru": "С 11 января по 30 апреля 2027",
+      "en": "January 11 – April 30, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/ojbWpUMK4hVlxe9MY3UvArMgBvGc_b2_/PZcmbzyXkBjemxCw75K2izuI766iymJ5.png"
+     },
+     {
+      "start": "2027-05-01",
+      "end": "2027-10-31",
+      "ru": "С 1 мая по 31 октября 2027",
+      "en": "May 1 – October 31, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/p3ubbnyaGNQTZ-tWghN064EJ_9frlsN6/oA919TL9X0KpoCxuXps3Y48eCFSf83u1.png"
+     }
+    ]
    },
    {
     "title": "Kaani Grand Maafushi",
@@ -58,7 +81,30 @@
     "text": "Свободные даты и сезонные цены на 2026–2027 год. Бронирование напрямую через ALGA на острове Маафуши.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/kGnHppcnlz7AimhgbxMnJOES3LGLXGPI/sibqqGCda_x2-3ikOxQMVZod8MD6NwsR/C9XOeuLIPQ_LKpjiObM5tw.jpg",
-    "url": "https://alga-tour.com/kaani-grand-maafushi"
+    "url": "https://alga-tour.com/kaani-grand-maafushi",
+    "seasons": [
+     {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "ru": "С 21 декабря по 10 января 2027",
+      "en": "December 21 – January 10, 2027",
+      "img": "https://i.wfolio.ru/x/buFIG_PAaG3V1ZVSxe2V6ItN_b_9Yvvx/YSUJ3AwCIPnInjKEN_-dbV3EfcD41g-W/oUQ1Qx3KCKhb5QZe6iHQDmDXvHT1oT55/ags20DBZllKuQCebccR9NTEfLwKGQ90S/JjUBla1FtO_yB7tIg95YMsllroQVQqvf/lFX5z8VoEDqM-VmgBnoPFnWvHZ1xMV2o.png"
+     },
+     {
+      "start": "2027-01-11",
+      "end": "2027-04-30",
+      "ru": "С 11 января по 30 апреля 2027",
+      "en": "January 11 – April 30, 2027",
+      "img": "https://i.wfolio.ru/x/TGqCLU0r3bc5a7QkgtaMMkE_JkRzA45N/Sb2c1xp6vZkuKclbMQarWvUeFRv4Q-eO/OkQ0esKSI9wFvGz7jL-MRN2ymLPMD1uN/nY0C2WfFH4PAt7e2PgRRgyDkYwLzHkhM/uSHXBz3aA6wKmShZAgaPbxfWUgNlhK4c/GYGfoAZf-b5_SgElcsziuaZNxJiRa6LU.png"
+     },
+     {
+      "start": "2027-05-01",
+      "end": "2027-10-31",
+      "ru": "С 1 мая по 31 октября 2027",
+      "en": "May 1 – October 31, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/sahYjf9sQwYfHIW0wEXOIG2kUSM0C4cf/U8YhakMzU7K35fxJPE4cRqfqzNReLQ2Q.png"
+     }
+    ]
    },
    {
     "title": "Arena Beach Hotel",
@@ -66,7 +112,23 @@
     "text": "Свободные даты и сезонные цены на 2026–2027 год. Бронирование напрямую через ALGA на острове Маафуши.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/OzTTBeXqNMxeDIw4et4wzV8utRKHtJTz/Blf_su360hxdcgdYD0B247-cwCEnhtL0/X3QedD6BSpQwkI7Xv9oz7w.jpg",
-    "url": "https://alga-tour.com/arena-beach-hotel"
+    "url": "https://alga-tour.com/arena-beach-hotel",
+    "seasons": [
+     {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "ru": "С 21 декабря по 10 января 2027",
+      "en": "December 21 – January 10, 2027",
+      "img": "https://i.wfolio.ru/x/1Tqej1nOCd91wlboZkUn2XqecPtjCZxa/NzQcbAMm8DkreIAqzE8mg_ofX_VNq30V/_kW7L-mnjptDeW6AkNAWqC0viuKdFBEx/pSFkpPupnojFpuuS6rAyh7fbAGTaCMa4/p1N6CrbAMJ9zngvuNlEyuXVkq09K78Po/FQFarH3g7uvMHaQLM_9b5aEMnGyLdLe8.png"
+     },
+     {
+      "start": "2027-01-11",
+      "end": "2027-03-31",
+      "ru": "С 11 января по 31 марта 2027",
+      "en": "January 11 – March 31, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/jaYWAnlZ9wj6_Lf8iVo_dCiM_OXRVEiE/sLXK-vhlAB1AO3mVvWIijR9czwkjbWCT.png"
+     }
+    ]
    },
    {
     "title": "Icom Blue Maafushi",
@@ -74,7 +136,16 @@
     "text": "Свободные даты и сезонные цены на 2026–2027 год. Бронирование напрямую через ALGA на острове Маафуши.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/jrXiUMQ64hpC62yVk0Eo2u7mFUg1qaXJ/Yn7qmlESXtKAh-2wE7xgL5ZN16-jw8OZ/tBhAt1jWAcTW6Ti_z74kNA.jpg",
-    "url": "https://alga-tour.com/icom-blue-maafushi"
+    "url": "https://alga-tour.com/icom-blue-maafushi",
+    "seasons": [
+     {
+      "start": "2026-11-01",
+      "end": "2027-03-31",
+      "ru": "С 1 ноября по 31 марта 2027",
+      "en": "November 1 – March 31, 2027",
+      "img": "https://i.wfolio.ru/x/uqrLoFMmeKgH7JtQC_Cmw-5lqiQKuqVg/GVghaHDB6NCtiLIq2Jcs0Jt-F-73VNS3/orrvPZ07_PNedLvwEjjneQe-4Lt2UfPm/YWD3gquW-NY0bKJfg55O74l6F9DdBWN0/HkeTKe6r5UKsaHZkYlsRZS-LAkH0GnaN/3ceaKEq1BC4BMIUxv7Am-MkGDGgwXk3k.png"
+     }
+    ]
    },
    {
     "title": "The Palms Thoddoo",
@@ -82,7 +153,16 @@
     "text": "Свободные даты и сезонные цены на 2026–2027 год. Тихий остров Тодду — пляжи и плантации.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/2i4cN5n7g9GaKweVMiQJimmmM1UyArbz/CBRKnu0NO8d3lFiUEYD_lgwVelXaqvrr/oCtl-YFUiG1Ns9ZGJcvSyA.jpg",
-    "url": "https://alga-tour.com/palms_hotel"
+    "url": "https://alga-tour.com/palms_hotel",
+    "seasons": [
+     {
+      "start": "2026-11-01",
+      "end": "2027-03-31",
+      "ru": "С 1 ноября по 31 марта 2027",
+      "en": "November 1 – March 31, 2027",
+      "img": "https://i.wfolio.ru/x/uqrLoFMmeKgH7JtQC_Cmw-5lqiQKuqVg/GVghaHDB6NCtiLIq2Jcs0Jt-F-73VNS3/orrvPZ07_PNedLvwEjjneQe-4Lt2UfPm/YWD3gquW-NY-0S_UYq7K7hfnM-UQvmQb/GX6-boIQcRb1aVMxlvJrl_02OU8QyvqZ/9-Fgb1rrGoJ4FqwNM2HtZLAH1XYNl92I.png"
+     }
+    ]
    }
   ],
   "tours": {
@@ -173,7 +253,30 @@
     "text": "Availability and seasonal rates for 2026–2027. Book directly through ALGA on Maafushi Island.",
     "price": "",
     "img": "https://i.wfolio.ru/x/zfNWg0RActCaYvCdP8NS6h3QcKqIOO7I/oVCmpsR2A0_zCBuWQbm7dJYwNQ6ysoqE/fOY0BQUm2Gqirsm9bnb7xaWAla8e4ykn/xmv9yVvRY6kGoNtbUxJHp2w_aQk8teYm/-c-naT0NRmK9AqWUYOZjRw.jpg",
-    "url": "https://alga-tour.com/en/otel-kaani-palm-hotel"
+    "url": "https://alga-tour.com/en/otel-kaani-palm-hotel",
+    "seasons": [
+     {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "ru": "С 21 декабря по 10 января 2027",
+      "en": "December 21 – January 10, 2027",
+      "img": "https://i.wfolio.ru/x/buFIG_PAaG3V1ZVSxe2V6ItN_b_9Yvvx/YSUJ3AwCIPnInjKEN_-dbV3EfcD41g-W/oUQ1Qx3KCKhb5QZe6iHQDmDXvHT1oT55/ags20DBZllLBJjfzCAtXdcRWFNSqTgnN/2QrtX0qdPhLzvCOK9Yd5gEsjUuAodPEV/uUR_CvhT9XzlVZORt3F8UhrMP5vm-2Ca.png"
+     },
+     {
+      "start": "2027-01-11",
+      "end": "2027-04-30",
+      "ru": "С 11 января по 30 апреля 2027",
+      "en": "January 11 – April 30, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/ojbWpUMK4hVlxe9MY3UvArMgBvGc_b2_/PZcmbzyXkBjemxCw75K2izuI766iymJ5.png"
+     },
+     {
+      "start": "2027-05-01",
+      "end": "2027-10-31",
+      "ru": "С 1 мая по 31 октября 2027",
+      "en": "May 1 – October 31, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/p3ubbnyaGNQTZ-tWghN064EJ_9frlsN6/oA919TL9X0KpoCxuXps3Y48eCFSf83u1.png"
+     }
+    ]
    },
    {
     "title": "Kaani Grand Maafushi",
@@ -181,7 +284,30 @@
     "text": "Availability and seasonal rates for 2026–2027. Book directly through ALGA on Maafushi Island.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/kGnHppcnlz7AimhgbxMnJOES3LGLXGPI/sibqqGCda_x2-3ikOxQMVZod8MD6NwsR/C9XOeuLIPQ_LKpjiObM5tw.jpg",
-    "url": "https://alga-tour.com/en/kaani-grand-maafushi"
+    "url": "https://alga-tour.com/en/kaani-grand-maafushi",
+    "seasons": [
+     {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "ru": "С 21 декабря по 10 января 2027",
+      "en": "December 21 – January 10, 2027",
+      "img": "https://i.wfolio.ru/x/buFIG_PAaG3V1ZVSxe2V6ItN_b_9Yvvx/YSUJ3AwCIPnInjKEN_-dbV3EfcD41g-W/oUQ1Qx3KCKhb5QZe6iHQDmDXvHT1oT55/ags20DBZllKuQCebccR9NTEfLwKGQ90S/JjUBla1FtO_yB7tIg95YMsllroQVQqvf/lFX5z8VoEDqM-VmgBnoPFnWvHZ1xMV2o.png"
+     },
+     {
+      "start": "2027-01-11",
+      "end": "2027-04-30",
+      "ru": "С 11 января по 30 апреля 2027",
+      "en": "January 11 – April 30, 2027",
+      "img": "https://i.wfolio.ru/x/TGqCLU0r3bc5a7QkgtaMMkE_JkRzA45N/Sb2c1xp6vZkuKclbMQarWvUeFRv4Q-eO/OkQ0esKSI9wFvGz7jL-MRN2ymLPMD1uN/nY0C2WfFH4PAt7e2PgRRgyDkYwLzHkhM/uSHXBz3aA6wKmShZAgaPbxfWUgNlhK4c/GYGfoAZf-b5_SgElcsziuaZNxJiRa6LU.png"
+     },
+     {
+      "start": "2027-05-01",
+      "end": "2027-10-31",
+      "ru": "С 1 мая по 31 октября 2027",
+      "en": "May 1 – October 31, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/sahYjf9sQwYfHIW0wEXOIG2kUSM0C4cf/U8YhakMzU7K35fxJPE4cRqfqzNReLQ2Q.png"
+     }
+    ]
    },
    {
     "title": "Arena Beach Hotel",
@@ -189,7 +315,23 @@
     "text": "Availability and seasonal rates for 2026–2027. Book directly through ALGA on Maafushi Island.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/OzTTBeXqNMxeDIw4et4wzV8utRKHtJTz/Blf_su360hxdcgdYD0B247-cwCEnhtL0/X3QedD6BSpQwkI7Xv9oz7w.jpg",
-    "url": "https://alga-tour.com/en/arena-beach-hotel"
+    "url": "https://alga-tour.com/en/arena-beach-hotel",
+    "seasons": [
+     {
+      "start": "2026-12-21",
+      "end": "2027-01-10",
+      "ru": "С 21 декабря по 10 января 2027",
+      "en": "December 21 – January 10, 2027",
+      "img": "https://i.wfolio.ru/x/1Tqej1nOCd91wlboZkUn2XqecPtjCZxa/NzQcbAMm8DkreIAqzE8mg_ofX_VNq30V/_kW7L-mnjptDeW6AkNAWqC0viuKdFBEx/pSFkpPupnojFpuuS6rAyh7fbAGTaCMa4/p1N6CrbAMJ9zngvuNlEyuXVkq09K78Po/FQFarH3g7uvMHaQLM_9b5aEMnGyLdLe8.png"
+     },
+     {
+      "start": "2027-01-11",
+      "end": "2027-03-31",
+      "ru": "С 11 января по 31 марта 2027",
+      "en": "January 11 – March 31, 2027",
+      "img": "https://i.wfolio.ru/x/Dw15EIEu9iVN-sxH6OXdUpJRgftnR2-e/DYxgmb70rFOgqJNmQnOG_Rcg0br4_VTz/n-9GJAfjzMPtF1PiKgbr7Jb5XR1bIy56/AJRnRYVt6OqvHdjTGaSjc-9yUMan46Oi/jaYWAnlZ9wj6_Lf8iVo_dCiM_OXRVEiE/sLXK-vhlAB1AO3mVvWIijR9czwkjbWCT.png"
+     }
+    ]
    },
    {
     "title": "Icom Blue Maafushi",
@@ -197,7 +339,16 @@
     "text": "Availability and seasonal rates for 2026–2027. Book directly through ALGA on Maafushi Island.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/jrXiUMQ64hpC62yVk0Eo2u7mFUg1qaXJ/Yn7qmlESXtKAh-2wE7xgL5ZN16-jw8OZ/tBhAt1jWAcTW6Ti_z74kNA.jpg",
-    "url": "https://alga-tour.com/en/icom-blue-maafushi"
+    "url": "https://alga-tour.com/en/icom-blue-maafushi",
+    "seasons": [
+     {
+      "start": "2026-11-01",
+      "end": "2027-03-31",
+      "ru": "С 1 ноября по 31 марта 2027",
+      "en": "November 1 – March 31, 2027",
+      "img": "https://i.wfolio.ru/x/uqrLoFMmeKgH7JtQC_Cmw-5lqiQKuqVg/GVghaHDB6NCtiLIq2Jcs0Jt-F-73VNS3/orrvPZ07_PNedLvwEjjneQe-4Lt2UfPm/YWD3gquW-NY0bKJfg55O74l6F9DdBWN0/HkeTKe6r5UKsaHZkYlsRZS-LAkH0GnaN/3ceaKEq1BC4BMIUxv7Am-MkGDGgwXk3k.png"
+     }
+    ]
    },
    {
     "title": "The Palms Thoddoo",
@@ -205,7 +356,16 @@
     "text": "Availability and seasonal rates for 2026–2027. Quiet Thoddoo Island — beaches and plantations.",
     "price": "",
     "img": "https://i.wfolio.ru/x/cXPZPmu9lCw5tkRNat7JtyHjrPiZiclN/VJgIrluFLtZWGwzaT5FJ07DuSK__bTQA/2i4cN5n7g9GaKweVMiQJimmmM1UyArbz/CBRKnu0NO8d3lFiUEYD_lgwVelXaqvrr/oCtl-YFUiG1Ns9ZGJcvSyA.jpg",
-    "url": "https://alga-tour.com/en/palms_hotel"
+    "url": "https://alga-tour.com/en/palms_hotel",
+    "seasons": [
+     {
+      "start": "2026-11-01",
+      "end": "2027-03-31",
+      "ru": "С 1 ноября по 31 марта 2027",
+      "en": "November 1 – March 31, 2027",
+      "img": "https://i.wfolio.ru/x/uqrLoFMmeKgH7JtQC_Cmw-5lqiQKuqVg/GVghaHDB6NCtiLIq2Jcs0Jt-F-73VNS3/orrvPZ07_PNedLvwEjjneQe-4Lt2UfPm/YWD3gquW-NY-0S_UYq7K7hfnM-UQvmQb/GX6-boIQcRb1aVMxlvJrl_02OU8QyvqZ/9-Fgb1rrGoJ4FqwNM2HtZLAH1XYNl92I.png"
+     }
+    ]
    }
   ],
   "tours": {
