@@ -325,7 +325,7 @@ body{min-height:100vh;}
       <div class="set-lbl">Мини-приложение</div>
       <div class="set-card set-sync">
         <span class="set-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg></span>
-        <span class="set-tx"><b>Туры и даты с сайта</b><small>Обновлено: <span id="syncDate">…</span></small><small class="set-hint">Обновляются сами каждую ночь. Если на сайте поменяли даты днём, нажмите «Обновить».</small></span>
+        <span class="set-tx"><b>Туры и даты с сайта</b><small>Обновлено: <span id="syncDate">…</span></small><small class="set-hint">Обновляются сами каждую ночь. Если на сайте поменяли даты или цены днём, нажмите «Обновить».</small></span>
         <button type="button" class="set-btn sync-btn" id="syncBtn"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 1-15.3 6.4L3 16M3 12a9 9 0 0 1 15.3-6.4L21 8M21 3v5h-5M3 21v-5h5"/></svg><span>Обновить</span></button>
       </div>
 
@@ -1066,7 +1066,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261215091343';
+const ALGA_BUILD = '20261229144302';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1352,8 +1352,9 @@ function refreshData() { if (authToken) loadBookings().catch(console.error); }
     btn.classList.add('spin');msg('обновляем…');
     fetch(G+'?a=sync').then(function(r){return r.json()}).then(function(d){
       if(d.data&&d.data.updated)put(d.data.updated);
-      if(d.result==='error'){msg('сайт не ответил');setTimeout(show,4000)}
-      btn.classList.remove('spin');btn.classList.add('done');setTimeout(function(){btn.classList.remove('done')},1500);
+      btn.classList.remove('spin');
+      if(d.result==='error'){msg('сайт не ответил, данные прежние');setTimeout(show,4000);return}
+      btn.classList.add('done');setTimeout(function(){btn.classList.remove('done')},1500);
     }).catch(function(){btn.classList.remove('spin');msg('ошибка');setTimeout(show,4000)});
   });
   show(); setInterval(show,300000);
