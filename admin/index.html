@@ -1066,7 +1066,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229145424';
+const ALGA_BUILD = '20261229145556';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1769,6 +1769,9 @@ html body .alga-admin #vSet .set-btn.sync-btn,html body .alga-admin #vSet .set-b
 html body .alga-modal .d-top{background:linear-gradient(to bottom,#0e5f76 0,#1278a0 env(safe-area-inset-top),rgba(18,120,160,.3) calc(env(safe-area-inset-top) + 8px),#fff calc(env(safe-area-inset-top) + 24px))!important}
 .alga-modal .d-tr .pill{background:none!important;padding:0!important}
 .alga-admin .list-head{color:#a9bac0!important;font-weight:500!important;margin-bottom:0!important}
+/* верхняя полоса под часами: мягкий переход в белый */
+html body::before{height:calc(env(safe-area-inset-top) + 28px)!important;background:linear-gradient(to bottom,#1b819f 0,#2688a6 calc(env(safe-area-inset-top)*.45),#3f9ab5 calc(env(safe-area-inset-top)*.7),#79bbce calc(env(safe-area-inset-top)*.88),#a9d4e0 env(safe-area-inset-top),#d0e7ee calc(env(safe-area-inset-top) + 9px),#ebf5f8 calc(env(safe-area-inset-top) + 18px),#fff calc(env(safe-area-inset-top) + 28px))!important}
+html body .alga-modal .d-top{background:linear-gradient(to bottom,#1b819f 0,#2688a6 calc(env(safe-area-inset-top)*.45),#3f9ab5 calc(env(safe-area-inset-top)*.7),#79bbce calc(env(safe-area-inset-top)*.88),#a9d4e0 env(safe-area-inset-top),#d0e7ee calc(env(safe-area-inset-top) + 9px),#ebf5f8 calc(env(safe-area-inset-top) + 18px),#fff calc(env(safe-area-inset-top) + 28px))!important}
 </style>
 </body>
 </html>
