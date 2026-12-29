@@ -344,9 +344,9 @@ body{min-height:100vh;}
       <div class="set-ver" id="setVer"></div>
     </div>
     <nav class="tabbar" id="tabbar">
-      <button type="button" class="on" data-v="vList" aria-label="Заявки" title="Заявки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1" fill="currentColor"/><circle cx="3.5" cy="12" r="1" fill="currentColor"/><circle cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span class="tb-l">Заявки</span><i class="tb-badge" id="tbBadge"></i></button>
-      <button type="button" data-v="vCal" aria-label="Календарь" title="Календарь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9h18M8 2.5v3.5M16 2.5v3.5"/><text id="calDay" x="12" y="18.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="800" font-family="Manrope,-apple-system,sans-serif">1</text></svg><span class="tb-l">Календарь</span></button>
-      <button type="button" data-v="vStats" aria-label="Статистика" title="Статистика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 20V11M12 20V4M19 20v-6"/></svg><span class="tb-l">Статистика</span></button>
+      <button type="button" class="on" data-v="vList" aria-label="Заявки" title="Заявки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="ia-l ia-1" pathLength="1" d="M8 6h13"/><circle class="ia-d ia-1" cx="3.5" cy="6" r="1" fill="currentColor"/><path class="ia-l ia-2" pathLength="1" d="M8 12h13"/><circle class="ia-d ia-2" cx="3.5" cy="12" r="1" fill="currentColor"/><path class="ia-l ia-3" pathLength="1" d="M8 18h13"/><circle class="ia-d ia-3" cx="3.5" cy="18" r="1" fill="currentColor"/></svg><span class="tb-l">Заявки</span><i class="tb-badge" id="tbBadge"></i></button>
+      <button type="button" data-v="vCal" aria-label="Календарь" title="Календарь"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M3 9h18"/><path class="ia-r" d="M8 2.5v3.5M16 2.5v3.5"/><text id="calDay" x="12" y="18.6" text-anchor="middle" fill="currentColor" stroke="none" font-size="8.6" font-weight="800" font-family="Manrope,-apple-system,sans-serif">1</text></svg><span class="tb-l">Календарь</span></button>
+      <button type="button" data-v="vStats" aria-label="Статистика" title="Статистика"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path class="ia-l ia-1" pathLength="1" d="M5 20V11"/><path class="ia-l ia-2" pathLength="1" d="M12 20V4"/><path class="ia-l ia-3" pathLength="1" d="M19 20v-6"/></svg><span class="tb-l">Статистика</span></button>
       <button type="button" data-v="vSet" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="tb-l">Настройки</span></button>
     </nav>
   </div>
@@ -1066,7 +1066,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229144302';
+const ALGA_BUILD = '20261229144726';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1631,6 +1631,59 @@ body::before{background:
 .alga-admin .pk-set{margin-bottom:10px}
 .alga-admin #pkSet.on .set-sw{background:#0f9d63}
 .alga-admin #pkSet.on .set-sw i{transform:translateX(18px)}
+
+/* ── анимация иконок по нажатию: скрипт ниже ставит кнопке класс .ani на секунду ── */
+.ani svg,.ani svg *{transform-box:fill-box;transform-origin:center}
+.ani .ia-l{stroke-dasharray:1;animation:iaDraw .5s cubic-bezier(.22,.8,.3,1) both}
+.ani .ia-d{animation:iaPop .45s cubic-bezier(.3,1.6,.5,1) both}
+.ani .ia-2{animation-delay:.09s}.ani .ia-3{animation-delay:.18s}
+.ani[data-v="vCal"] .ia-r{animation:iaHop .5s cubic-bezier(.3,1.6,.5,1)}
+.ani[data-v="vCal"] text{animation:iaFlip .6s cubic-bezier(.3,1.4,.5,1)}
+.ani[data-v="vSet"] svg{animation:iaGear .8s cubic-bezier(.3,1.35,.5,1)}
+#bellBtn.ani .set-ic svg{transform-origin:50% 8%;animation:iaBell .9s ease-in-out}
+#bellBtn.ani .set-ic path:last-child{animation:iaClap .9s ease-in-out}
+#pushFix.ani .set-ic svg{animation:iaTurn .8s cubic-bezier(.3,1.2,.5,1)}
+#pkSet.ani .set-ic svg,#pkLoginBtn.ani svg{animation:iaScan .75s ease-in-out}
+#pkSet.ani .set-ic path:last-child,#pkLoginBtn.ani path:last-child{animation:iaSmile .75s ease-in-out}
+#logoutBtn.ani .set-ic svg,#loginBtn.ani svg{animation:iaOut .55s ease-in-out}
+.sync-btn.done svg{animation:iaTick .5s cubic-bezier(.3,1.6,.5,1)}
+[data-nav="-1"].ani svg,.d-back.ani svg{animation:iaLeft .4s ease-out}
+[data-nav="1"].ani svg{animation:iaRight .4s ease-out}
+.d-act.ani svg{animation:iaTick .5s cubic-bezier(.3,1.6,.5,1)}
+.d-act.tg.ani svg{animation:iaFly .65s ease-in-out}
+.d-act[href^="tel:"].ani svg{animation:iaRing .7s ease-in-out}
+#copyPhone.ani svg rect{animation:iaCopy .5s cubic-bezier(.3,1.5,.5,1)}
+.d-del.ani svg{animation:iaShake .5s ease-in-out}
+@keyframes iaDraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes iaPop{from{transform:scale(0)}to{transform:none}}
+@keyframes iaHop{0%,100%{transform:none}40%{transform:translateY(-2.5px)}}
+@keyframes iaFlip{0%{transform:none;opacity:1}35%{transform:translateY(-4px) scaleY(.1);opacity:0}36%{transform:translateY(4px) scaleY(.1);opacity:0}100%{transform:none;opacity:1}}
+@keyframes iaGear{to{transform:rotate(180deg)}}
+@keyframes iaTurn{to{transform:rotate(360deg)}}
+@keyframes iaBell{0%,100%{transform:none}15%{transform:rotate(16deg)}35%{transform:rotate(-13deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+@keyframes iaClap{0%,100%{transform:none}20%{transform:translateX(-2.5px)}40%{transform:translateX(2.5px)}60%{transform:translateX(-1.5px)}80%{transform:translateX(1px)}}
+@keyframes iaScan{0%,100%{transform:none}35%{transform:scale(.84)}70%{transform:scale(1.08)}}
+@keyframes iaSmile{0%,100%{transform:none}50%{transform:scaleX(1.35) translateY(.6px)}}
+@keyframes iaOut{0%{transform:none;opacity:1}45%{transform:translateX(7px);opacity:0}46%{transform:translateX(-7px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes iaLeft{0%,100%{transform:none}40%{transform:translateX(-5px)}}
+@keyframes iaRight{0%,100%{transform:none}40%{transform:translateX(5px)}}
+@keyframes iaTick{0%{transform:none}35%{transform:scale(.72)}70%{transform:scale(1.2)}100%{transform:none}}
+@keyframes iaFly{0%{transform:none;opacity:1}45%{transform:translate(9px,-9px) scale(.7);opacity:0}46%{transform:translate(-9px,9px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
+@keyframes iaRing{0%,100%{transform:none}12%,36%,60%{transform:rotate(-14deg)}24%,48%,72%{transform:rotate(12deg)}}
+@keyframes iaCopy{0%,100%{transform:none}45%{transform:translate(2px,2px)}}
+@keyframes iaShake{0%,100%{transform:none}20%,60%{transform:rotate(-10deg)}40%,80%{transform:rotate(10deg)}}
+@media (prefers-reduced-motion:reduce){.ani svg,.ani svg *,.sync-btn.done svg{animation:none !important}}
 </style>
+<script>
+/* Анимация иконок: только ставит класс .ani, нажатия не перехватывает */
+document.addEventListener('click',function(e){try{
+  var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,.d-del');if(!b)return;
+  var nav=b.getAttribute('data-nav');
+  setTimeout(function(){
+    if(nav)b=document.querySelector('#vCal [data-nav="'+nav+'"]')||b; /* календарь после листания рисуется заново */
+    b.classList.remove('ani');void b.offsetWidth;b.classList.add('ani');
+    clearTimeout(b._ani);b._ani=setTimeout(function(){b.classList.remove('ani')},1000)},0);
+}catch(err){}},true);
+</script>
 </body>
 </html>
