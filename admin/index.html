@@ -887,7 +887,10 @@ modalBox.addEventListener('touchstart', (e) => { const x = e.touches[0].clientX 
 modalBox.addEventListener('touchmove', (e) => { if (swX === null) return; const dx = e.touches[0].clientX - swX; if (Math.abs(e.touches[0].clientY - swY) > Math.abs(dx) && dx < 20) { swX = null; modalBox.style.transition = ''; modalBox.style.transform = ''; return; } if (dx > 0) modalBox.style.setProperty('transform', `translateX(${dx}px)`, 'important'); }, { passive: true });
 modalBox.addEventListener('touchend', (e) => { if (swX === null) return; const dx = e.changedTouches[0].clientX - swX; swX = null; modalBox.style.transition = ''; modalBox.style.removeProperty('transform'); if (dx > 90) closeModal(); }, { passive: true });
 
-/* пилюля внутри заявки: статусы и удаление */
+/* плашка выбранного статуса переезжает под нужную кнопку */
+function stSlide() { const box = $('dSt'), c = box && box.querySelector('.cur'), pl = box && box.querySelector('.pl'); if (!c || !c.offsetWidth) return; pl.style.width = c.offsetWidth + 'px'; pl.style.transform = `translateX(${c.offsetLeft}px)`; }
+window.addEventListener('resize', stSlide);
+/* статусы и удаление внутри заявки */
 const ST_NAV = { new: 'Новая', progress: 'В работе', done: 'Подтверждена', cancel: 'Отмена' };
 const stIc = (x) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${x}</svg>`;
 const ST_IC = {
@@ -926,7 +929,7 @@ function openModal(id) {
   modalBox.innerHTML = `
     <div class="d-top">
       <button type="button" class="d-back" onclick="window.closeAlgaModal()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m15 6-6 6 6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Заявки</button>
-      <span class="d-tr">${t === 'vip' ? VIP_B : ''}${srcBadge(b)}<span class="pill ${STATUS[st].cls}" id="dPill">${STATUS[st].label}${wt ? ' · ждёт ' + wt[0] : ''}</span></span>
+      <span class="d-tr">${t === 'vip' ? VIP_B : ''}${srcBadge(b)}<span class="pill ${STATUS[st].cls}" id="dPill">${wt ? 'ждёт ' + wt[0] : ''}</span></span>
     </div>
     <div class="d-body">
       <div>
@@ -935,6 +938,7 @@ function openModal(id) {
         ${b.service && b.service !== TYPE_LABEL[t] ? `<div style="color:var(--muted);font-weight:600;margin-top:4px">${esc(b.service)}</div>` : ''}
       </div>
       <div class="d-chips">${chips(b, true)}</div>
+      <div class="d-stat" id="dSt" role="group" aria-label="Статус заявки"><i class="pl"></i>${Object.keys(STATUS).map((k) => `<button type="button" class="${k === st ? 'cur' : ''}" data-st="${k}" aria-pressed="${k === st}">${ST_IC[k]}${ST_NAV[k]}</button>`).join('')}</div>
       <div class="d-acts">
         <a class="d-act wa" href="https://wa.me/${digits}" target="_blank" rel="noopener">${ic.wa}WhatsApp</a>
         <a class="d-act tg" href="${tgHref}" target="_blank" rel="noopener">${ic.tg}Telegram</a>
@@ -943,10 +947,10 @@ function openModal(id) {
       </div>
       ${notes ? `<div class="m-notes d-notes">${IC.note}<span>${esc(notes)}</span></div>` : ''}
       <div class="m-rows">${rows.join('')}</div>
-    </div>
-    <div class="d-navw"><nav class="d-nav" id="dSt" aria-label="Статус заявки">${Object.keys(STATUS).map((k) => `<button type="button" class="${k === st ? 'cur' : ''}" data-st="${k}" aria-pressed="${k === st}">${ST_IC[k]}${ST_NAV[k]}</button>`).join('')}<i class="d-sep"></i><button type="button" id="delBtn" aria-label="Удалить заявку">${ST_IC.del}Удалить</button></nav></div>`;
+      <button type="button" class="d-rm" id="delBtn">${ST_IC.del}Удалить заявку</button>
+    </div>`;
   modalBox.scrollTop = 0;
-  overlay.classList.add('show'); lockScroll();
+  overlay.classList.add('show'); lockScroll(); stSlide();
 
   $('copyPhone').addEventListener('click', () => {
     const done = () => toast('Телефон скопирован');
@@ -959,15 +963,15 @@ function openModal(id) {
     const ns = btn.dataset.st, old = b.status || 'new';
     if (ns === old) return;
     const btns = [...$('dSt').querySelectorAll('button[data-st]')];
-    btns.forEach((x) => { x.disabled = true; x.classList.toggle('cur', x === btn); x.setAttribute('aria-pressed', x === btn); });
+    btns.forEach((x) => { x.disabled = true; x.classList.toggle('cur', x === btn); x.setAttribute('aria-pressed', x === btn); }); stSlide();
     b.status = ns; render();
     try {
       await api('status', { method: 'POST', body: { id, status: ns } });
-      $('dPill').className = 'pill ' + STATUS[ns].cls; $('dPill').textContent = STATUS[ns].label;
+      const wn = ns === 'new' ? waiting(b) : null; $('dPill').className = 'pill ' + STATUS[ns].cls; $('dPill').textContent = wn ? 'ждёт ' + wn[0] : '';
       toast('Статус: ' + STATUS[ns].label.toLowerCase());
     } catch (err) {
       b.status = old; render();
-      btns.forEach((x) => { x.classList.toggle('cur', x.dataset.st === old); x.setAttribute('aria-pressed', x.dataset.st === old); });
+      btns.forEach((x) => { x.classList.toggle('cur', x.dataset.st === old); x.setAttribute('aria-pressed', x.dataset.st === old); }); stSlide();
       if (err.message !== 'unauthorized') toast('Не сохранилось. Проверьте интернет и попробуйте ещё раз', null, null, 4000);
     } finally { btns.forEach((x) => { x.disabled = false; }); }
   });
@@ -1080,7 +1084,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229155556';
+const ALGA_BUILD = '20261229160218';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1713,7 +1717,7 @@ document.addEventListener('click',function(e){try{if(navigator.vibrate&&e.isTrus
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setInterval(place,2000);
 }catch(e){}})();
 document.addEventListener('click',function(e){try{
-  var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,#dSt button');if(!b)return;
+  var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,#dSt button,#delBtn');if(!b)return;
   var nav=b.getAttribute('data-nav');
   setTimeout(function(){
     if(nav)b=document.querySelector('#vCal [data-nav="'+nav+'"]')||b; /* календарь после листания рисуется заново */
@@ -1825,17 +1829,15 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 .alga-admin .seg .tmr-b{position:absolute;top:-9px;right:-3px;z-index:2;font:700 9.5px/1 var(--body);padding:4px 6px;border-radius:99px;background:#e8912a;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none;animation:tmrB 2.4s ease-in-out infinite}
 @keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
-/* пилюля внутри заявки */
-.alga-modal{display:flex!important;flex-direction:column;padding-bottom:0!important}.alga-modal>*{flex:none}
-.d-navw{position:sticky;bottom:0;z-index:5;margin-top:auto;padding:12px 24px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none;background:linear-gradient(to top,#fff 55%,rgba(255,255,255,0))}
-.d-nav{position:relative;pointer-events:auto;display:flex;align-items:center;max-width:380px;margin:0 auto;padding:3px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(228,243,249,.7));-webkit-backdrop-filter:blur(18px) saturate(1.8);backdrop-filter:blur(18px) saturate(1.8);border:1px solid rgba(255,255,255,.75);box-shadow:0 0 0 1px rgba(14,95,118,.06),0 12px 30px -12px rgba(16,48,58,.35)}
-.d-nav button{flex:1 1 auto;min-width:0;height:42px;padding:0 3px;border:0;border-radius:20px;background:none;color:#5f7d87;font:600 9.8px/1 var(--body);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .25s,color .25s,transform .15s}
-.d-nav button:active{transform:scale(.94)}.d-nav svg{width:19px;height:19px;overflow:visible}
-.d-nav .cur{background:rgba(255,255,255,.92);box-shadow:0 2px 10px -3px rgba(10,65,80,.28)}
-.d-nav .cur[data-st=new]{color:#c27a14}.d-nav .cur[data-st=progress]{color:#0f7fa6}.d-nav .cur[data-st=done]{color:#178a55}.d-nav .cur[data-st=cancel],.d-nav #delBtn{color:#c9483f}
-.d-nav .d-sep{flex:none;width:1px;height:26px;margin:0 3px;background:rgba(14,95,118,.16)}
-@media(max-width:350px){.d-navw{padding-left:12px;padding-right:12px}.d-nav button{font-size:9.4px;padding:0 2px}}
-.alga-modal-overlay.show ~ .alga-toast{bottom:calc(env(safe-area-inset-bottom) + 78px)!important}
+/* статус внутри заявки: полоска под именем */
+.d-stat{position:relative;display:flex;padding:4px;border-radius:17px;background:#eef4f7}
+.d-stat .pl{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:13px;background:#fff;box-shadow:0 2px 8px -3px rgba(10,65,80,.32);transition:transform .38s cubic-bezier(.3,1.2,.4,1),width .3s cubic-bezier(.3,1,.4,1)}
+.d-stat button{position:relative;flex:1 1 auto;height:42px;padding:0 5px;border:0;background:none;color:#5f7d87;font:600 12.5px/1 var(--body);white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .25s}
+.d-stat svg{display:none;width:16px;height:16px;flex:none;overflow:visible}.d-stat .cur svg{display:block}
+.d-stat .cur[data-st=new]{color:#c27a14}.d-stat .cur[data-st=progress]{color:#0f7fa6}.d-stat .cur[data-st=done]{color:#178a55}.d-stat .cur[data-st=cancel]{color:#c9483f}
+.d-rm{align-self:center;margin-bottom:18px;display:inline-flex;align-items:center;gap:7px;padding:12px 18px;border:0;background:none;color:#b9615a;font:600 13px/1 var(--body);cursor:pointer;-webkit-tap-highlight-color:transparent}.d-rm svg{width:18px;height:18px;overflow:visible}
+@media(max-width:350px){.d-stat button{font-size:11.5px;padding:0 3px}.d-stat .cur svg{display:none}}
+#dPill:empty{display:none}
 /* вкладки статусов на светлых плашках, как заявки */
 html body .alga-admin .seg{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important;border:0!important;padding:10px 0 8px!important}
 html body .alga-admin .seg button{flex-direction:column!important;align-items:center!important;gap:3px!important;width:100%!important;min-width:0;padding:10px 2px 9px!important;border:0!important;border-radius:16px!important;background:#f4f8fa!important;font-size:12.5px!important;white-space:nowrap;color:#5f7d87!important}
