@@ -287,7 +287,7 @@ body{min-height:100vh;}
 
   <div id="panel" class="hidden">
     <div class="top">
-      <div class="top-title"><h1 class="hello"><span id="helloTxt">Привет</span><span id="dbDot" class="db-dot" title="Соединение с базой данных"></span></h1><span id="userEmail" class="user-email"></span></div>
+      <div class="top-title"><h1 class="hello"><span id="helloTxt"></span><span id="dbDot" class="db-dot" title="Соединение с базой данных"></span></h1><span id="userEmail" class="user-email"></span></div>
     </div>
     <div id="vList">
     <div class="search">
@@ -668,7 +668,6 @@ function showPanel() {
   loginScreen.classList.add('hidden'); panel.classList.remove('hidden');
   if (window.fillSettingsNow) window.fillSettingsNow();
   const who = !authEmail ? '' : /^antonio/i.test(authEmail) ? 'Avanzato' : /alga/i.test(authEmail) ? 'Berlina' : '';
-  $('helloTxt').textContent = 'Something amazing is going to happen to me today'; fitHello();
   const now = new Date();
   $('userEmail').textContent = now.getDate() + ' ' + ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][now.getMonth()];
   $('userEmail').textContent = ''; $('setDbSlot').appendChild($('dbDot'));
@@ -845,8 +844,8 @@ function render() {
   $('empty').classList.add('hidden');
   if (!rows.length) {
     const msg = term ? ['Ничего не нашлось', 'Попробуйте имя, часть телефона или название услуги'] :
-      curSt === 'new' ? ['Новых заявок нет', 'Все разобраны, отличная работа'] : ['Здесь пока пусто', 'Заявки появятся, когда вы смените им статус'];
-    $('list').innerHTML = `<div class="empty-state" style="grid-column:1/-1"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M3 14c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/></svg><b>${msg[0]}</b>${msg[1]}</div>`;
+      curSt === 'new' ? ['Something amazing is going to happen to me today', ''] : ['Здесь пока пусто', 'Заявки появятся, когда вы смените им статус'];
+    $('list').innerHTML = `<div class="empty-state${!term && curSt === 'new' ? ' wish' : ''}" style="grid-column:1/-1"><svg width="44" height="44" viewBox="0 0 24 24" fill="none"><path d="M3 14c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 19c3 0 3-3 6-3s3 3 6 3 3-3 6-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".5"/></svg><b>${msg[0]}</b>${msg[1]}</div>`;
     return;
   }
   $('list').innerHTML = rows.map((b, i) => row(b, i, !!term)).join('');
@@ -1084,7 +1083,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229160218';
+const ALGA_BUILD = '20261229160626';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1117,15 +1116,6 @@ window.fillSettingsNow = function fillSettings() {
 };
 window.fillSettingsNow();
 
-/* фраза в шапке: подбираем размер, чтобы влезла целиком в одну строку до даты */
-function fitHello() {
-  const el = $('helloTxt'), h = el && el.parentElement; if (!h) return;
-  el.classList.remove('two'); let fs = 17; el.style.fontSize = fs + 'px';
-  while (fs > 13 && el.scrollWidth > el.clientWidth + 0.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
-  if (el.scrollWidth > el.clientWidth + 0.5) { el.classList.add('two'); el.style.fontSize = '15px'; } // не влезает читабельно — две ровные строки
-}
-window.addEventListener('resize', fitHello);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitHello);
 /* ── поля ввода: крестик «стереть» и скрытие клавиатуры ── */
 document.querySelectorAll('.field-clear').forEach((btn) => {
   const inp = $(btn.dataset.for);
@@ -1829,6 +1819,9 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 .alga-admin .seg .tmr-b{position:absolute;top:-9px;right:-3px;z-index:2;font:700 9.5px/1 var(--body);padding:4px 6px;border-radius:99px;background:#e8912a;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none;animation:tmrB 2.4s ease-in-out infinite}
 @keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
+/* шапки нет: поиск на её месте, фраза стоит там, где новых заявок нет */
+html body .alga-admin .top{display:none!important}
+.alga-admin .empty-state.wish b{max-width:300px;margin:6px auto 0;font-size:25px;line-height:1.28;font-weight:500;text-wrap:balance;background:linear-gradient(100deg,#0e5f76 0%,#1aa6d6 55%,#0f9d63 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 /* статус внутри заявки: полоска под именем */
 .d-stat{position:relative;display:flex;padding:4px;border-radius:17px;background:#eef4f7}
 .d-stat .pl{position:absolute;left:0;top:4px;bottom:4px;width:0;border-radius:13px;background:#fff;box-shadow:0 2px 8px -3px rgba(10,65,80,.32);transition:transform .38s cubic-bezier(.3,1.2,.4,1),width .3s cubic-bezier(.3,1,.4,1)}
