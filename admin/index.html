@@ -1066,7 +1066,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229144726';
+const ALGA_BUILD = '20261229145424';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1685,5 +1685,90 @@ document.addEventListener('click',function(e){try{
     clearTimeout(b._ani);b._ani=setTimeout(function(){b.classList.remove('ani')},1000)},0);
 }catch(err){}},true);
 </script>
+<style id="air">
+/* ── оформление «Воздух»: только внешний вид; удалить этот блок — вернётся прежний дизайн ── */
+.alga-admin .row,.alga-admin .kpi,.alga-admin .panel-box,.alga-admin .cal,.alga-admin .set-card,.alga-modal .m-rows,.alga-modal .d-act,.alga-modal .d-act.wa,.alga-modal .d-act.tg,.alga-admin .search input{box-shadow:none!important;border-color:transparent!important}
+.alga-admin .seg{box-shadow:none!important}.alga-admin .seg button.hot::before{display:none!important}
+.alga-admin .mc{background:none!important;border:0!important;padding:0!important;color:var(--muted)!important}
+.alga-admin .mt{gap:14px!important}
+.alga-admin .src,.alga-modal .src{background:none!important;padding:0!important;font-weight:600!important;opacity:.8}
+.alga-admin .set-lbl,.alga-admin .list-head,.alga-modal .d-lbl,.alga-modal .d-type,.alga-admin .kpi>span{letter-spacing:.01em!important;text-transform:none!important;font-size:13px!important;font-weight:600!important}
+.alga-admin .cal-top .icon-btn{border:0!important;box-shadow:none!important;background:none!important}
+.alga-modal .d-top{border-bottom:0!important}
+html,body,.alga-modal,.alga-modal-overlay .alga-modal{background:#fff!important}
+.alga-admin .search input{background:#f3f7f8!important;border-radius:14px!important}
+.alga-admin .seg{background:#fff!important;border-radius:0!important;padding:0!important;border-bottom:1px solid #e6edef!important}
+.alga-admin .seg button{border-radius:0!important;background:none!important;box-shadow:none!important;border:0!important;border-bottom:2px solid transparent!important}
+.alga-admin .seg button.on{border-bottom-color:#0e5f76!important}
+.alga-admin .tchip{background:none!important;border:0!important;box-shadow:none!important;padding:6px 6px!important;color:#5d7b83!important}
+.alga-admin .tchip.on{color:#0e5f76!important;font-weight:800!important}
+.alga-admin .list{gap:0!important}
+.alga-admin .row{border-radius:0!important;border:0!important;border-bottom:1px solid #e9eff1!important;padding:16px 2px 16px 18px!important;background:none!important}
+.alga-admin .row .rail{width:8px!important;height:8px!important;border-radius:50%!important;top:24px!important;left:0!important;bottom:auto!important}
+.alga-admin .cal,.alga-admin .panel-box,.alga-admin .set-card,.alga-modal .m-rows{background:none!important;border-radius:0!important;padding-left:0!important;padding-right:0!important}
+.alga-admin .set-card,.alga-admin .panel-box{border-bottom:1px solid #e9eff1!important;margin-bottom:0!important}
+.alga-admin .set-card.ps-card{background:#fdf1ef!important;border-radius:16px!important;padding:14px!important;border:0!important}
+.alga-admin .set-ic{background:none!important;width:26px!important}
+.alga-admin .kpis{gap:0!important}.alga-admin .kpi{background:none!important;border-radius:0!important;border:0!important;border-bottom:1px solid #e9eff1!important;padding:14px 0!important}
+.alga-admin .cd.sel{background:none!important}
+.alga-modal .d-act,.alga-modal .d-act.wa,.alga-modal .d-act.tg{background:none!important}.alga-modal .d-act svg{width:46px!important;height:46px!important;padding:13px!important;border-radius:50%!important}
+.alga-modal .d-st button{background:none!important;border:1px solid #e3ebee!important;opacity:1;color:#5d7b83!important;border-radius:12px}.alga-modal .d-st button.cur{background:#0e5f76!important;color:#fff!important;border-color:#0e5f76!important}
+.alga-admin .tabbar{box-shadow:0 6px 24px -10px rgba(16,48,58,.25)!important}
+.alga-admin .tabbar button.on{background:none!important;box-shadow:none!important;color:#0e5f76!important}
+.alga-modal .d-st button{opacity:1!important}.alga-modal .d-chips .mc{background:none!important;border:0!important;padding:0!important}.alga-modal .d-chips{gap:16px!important}
+.alga-admin .search input{background:none!important}.alga-admin .search{background:#f3f7f8!important;border-color:transparent!important;border-radius:16px!important;box-shadow:none!important}
+:root{--bg:#fff!important;--line:#edf2f4!important;--subtle:#f3f7f8!important}
+.alga-admin{padding-left:22px!important;padding-right:22px!important}
+.alga-modal .d-body{padding-left:22px!important;padding-right:22px!important;gap:22px!important}
+.alga-modal .d-top{background:linear-gradient(to bottom,#0e5f76 0,#1278a0 env(safe-area-inset-top),rgba(255,255,255,.96) calc(env(safe-area-inset-top) + 22px))!important}
+/* поиск и вкладки */
+.alga-admin .search{height:46px!important;min-height:0!important}.alga-admin .search input{height:44px!important}
+.alga-admin .seg button{flex-direction:row-reverse!important;justify-content:center;align-items:baseline!important;gap:5px!important;padding:14px 0 12px!important;font-size:13.5px!important;font-weight:600!important;color:#8aa0a7!important;position:relative}
+.alga-admin .seg{display:flex!important;justify-content:space-between;gap:0!important}.alga-admin .seg button{flex:0 0 auto!important;width:auto!important}
+.alga-admin .seg button b{font-family:var(--body)!important;font-size:11.5px!important;font-weight:700!important;color:#a9bac0!important;transform:translateY(-4px)}
+.alga-admin .seg button.on{color:#103943!important;font-weight:700!important}.alga-admin .seg button.on b{color:#0e5f76!important}
+.alga-admin .seg button.hot b{color:#e5484d!important}.alga-admin .seg button.hot b::after{display:none!important}
+.alga-admin .tchip{font-size:13px!important;padding:6px 14px 6px 0!important}.alga-admin .tchip i{width:6px!important;height:6px!important}
+.alga-admin .tchips{gap:4px!important}
+/* список */
+.alga-admin .row{padding:20px 0 20px 20px!important}.alga-admin .row .rail{top:29px!important}
+.alga-admin .row .nm{font-size:20px!important;font-weight:500!important}.alga-admin .row .sv{font-size:14px!important;margin-top:4px!important}
+.alga-admin .row .src{font-size:0!important;gap:0!important}.alga-admin .row .src svg{width:14px!important;height:14px!important}
+.alga-admin .row .mt{margin-top:9px!important}.alga-admin .mc svg{color:#a9bac0!important}
+.alga-admin .when{font-weight:600!important;font-size:12.5px!important;margin-top:4px}
+/* карточка заявки */
+.alga-modal .d-svc{font-size:34px!important;font-weight:500!important;letter-spacing:-.01em}
+.alga-modal .d-act svg{width:54px!important;height:54px!important;padding:16px!important}
+.alga-modal .d-act,.alga-modal .d-act.wa,.alga-modal .d-act.tg{height:88px!important;gap:9px!important;font-weight:600!important}
+.alga-modal .d-lbl{margin-bottom:-12px!important}
+.alga-modal .d-st{gap:10px!important}.alga-modal .d-st button{display:flex;align-items:center;justify-content:center;gap:8px;height:50px!important;border-radius:999px!important;font-weight:600!important}
+.alga-modal .d-st button::before{content:"";width:7px;height:7px;border-radius:50%;background:#e0a13a}.alga-modal .d-st .st-progress::before{background:#2bbdee}.alga-modal .d-st .st-done::before{background:#2bb673}.alga-modal .d-st .st-cancel::before{background:#d9655d}
+.alga-modal .d-del{font-weight:600!important;color:#b9807b!important;font-size:13px!important}
+/* календарь */
+.alga-admin .cal-top h2{font-size:28px!important;font-weight:500!important}.alga-admin .cal{padding:6px 0!important;gap:6px 0!important}
+.alga-admin .cal .wd{font-size:11.5px!important;letter-spacing:0!important;text-transform:none!important;color:#a9bac0!important}
+.alga-admin .cd .n{width:34px!important;height:34px!important;font-size:16px!important}.alga-admin .cd .dots i{width:5px!important;height:5px!important}
+.alga-admin .cal-legend{padding-top:14px;border-top:1px solid #edf2f4}.alga-admin .cal-legend i{width:6px!important;height:6px!important}
+/* статистика */
+.alga-admin .kpi{padding:18px 0!important}.alga-admin .kpi b{font-size:42px!important;font-weight:400!important}
+.alga-admin .panel-box{padding-top:24px!important;padding-bottom:26px!important;gap:14px!important}.alga-admin .panel-box h3{font-weight:500!important;font-size:20px!important}
+.alga-admin .day i{max-width:6px!important;border-radius:3px!important}
+.alga-admin .hb .tr{height:4px!important}
+/* настройки */
+.alga-admin .set-h{font-size:28px!important;font-weight:500!important}
+.alga-admin .set-lbl{margin:26px 0 0!important;color:#a9bac0!important}
+.alga-admin .set-card{padding-top:18px!important;padding-bottom:18px!important;gap:16px!important}
+.alga-admin .set-ava{background:#e3f3f8!important;color:#0e5f76!important}
+.alga-admin .set-btn.sync-btn{background:#eef6f8!important;color:#0e5f76!important;box-shadow:none!important;border-radius:999px!important}
+/* меню */
+.alga-admin .tabbar{border:0!important;box-shadow:0 10px 34px -14px rgba(16,48,58,.32)!important;background:rgba(255,255,255,.94)!important}
+.alga-admin .tabbar button.on::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#0e5f76}
+.alga-admin .top{margin-left:-14px!important;margin-right:-14px!important}
+html body .alga-admin #vSet .set-btn.sync-btn,html body .alga-admin #vSet .set-btn.sync-btn *{color:#0e5f76!important}
+.alga-admin .set-sync{column-gap:16px!important}.alga-admin .set-sync .set-ic{width:26px!important;min-width:0!important}.alga-admin .set-sync{grid-template-columns:26px 1fr!important}
+html body .alga-modal .d-top{background:linear-gradient(to bottom,#0e5f76 0,#1278a0 env(safe-area-inset-top),rgba(18,120,160,.3) calc(env(safe-area-inset-top) + 8px),#fff calc(env(safe-area-inset-top) + 24px))!important}
+.alga-modal .d-tr .pill{background:none!important;padding:0!important}
+.alga-admin .list-head{color:#a9bac0!important;font-weight:500!important;margin-bottom:0!important}
+</style>
 </body>
 </html>
