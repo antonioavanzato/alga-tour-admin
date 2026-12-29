@@ -156,6 +156,51 @@ async function addSeasons(data) {
   return Object.values(got).reduce((n, s) => n + (s ? s.length : 0), 0);
 }
 
+// Цены и время со страниц экскурсий и резортов (русских — они актуальнее). Поля — как в fxV() в index.html:
+// a — взрослый, k — детский, p — приватный тур, d — дрон, s — сбор/начало, g — выход, e — конец, 1–4 — группы по Мале.
+const FACTS = {
+  'akuly-peschanaya-kosa-delfiny': 'akpdsge', 'ehkskursiya-snorkling-s-kitovoj-akuloj': 'akpsge', kaafuatoll: 'akpsge', 'akvarium-i-male-tur': 'akpsge', male: '1234',
+  'olhuveli-sun-siyam': 'akse', 'adaaran-club-ranhali': 'akse', 'fihalhohi-island-resort': 'akse', 'centara-ras-fushi-resort': 'ase',
+};
+function factsFrom(html) {
+  let t = clean(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ')).replace(/[\u200b-\u200d\ufeff\u00a0]/g, ' ')
+    .replace(/&mdash;|&ndash;|[—–−]/g, '-').replace(/(\d{1,2})\s*:\s*(\d\d)/g, '$1:$2').replace(/\s+/g, ' ');
+  const cut = t.search(/ознакомьтесь с обязательными|ОБЯЗАТЕЛЬНЫЕ УСЛОВИЯ/i);
+  if (cut > 0) t = t.slice(0, cut);
+  const N = '(?:\\$\\s*(\\d[\\d ]{0,6})|(\\d[\\d ]{0,6})\\s*\\$)\\s*'; // «$65» и «65$»
+  const usd = (re) => { const m = new RegExp(re, 'i').exec(t), n = m && +(m[1] || m[2]).replace(/ /g, ''); return n >= 1 && n <= 20000 ? n : null; };
+  const time = (re) => { const m = new RegExp(re, 'i').exec(t); if (!m) return null; const [h, i] = m[1].split(':').map(Number); return h < 24 && i < 60 ? `${h}:${m[1].slice(-2)}` : null; };
+  const T = '(\\d{1,2}:\\d\\d)', day = `[сc] ${T} до `;
+  const group = (g) => usd(N + 'с человека \\(\\s*' + g);
+  return {
+    a: usd(N + 'с человека'), k: usd(N + '(?:с \\d+ ?х? )?до \\d+ ?-?(?:х|ти)? ?лет'), p: usd('приватный тур\\s*-?\\s*' + N), d: usd('с дрона\\s*-?\\s*' + N),
+    s: time('встречаемся в ' + T) || time(day), g: time('(?:^|[^а-яё])в ' + T + ' ?отплываем'),
+    e: time('возвра\\S*аемся (?:на )?[^.\\d]{0,40}?в ' + T) || time(`[сc] \\d{1,2}:\\d\\d до ${T}`),
+    1: group('2-4 '), 2: group('5-8 '), 3: group('9-16 '), 4: group('от 20 '),
+  };
+}
+const mins = (x) => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+// Поле не нашлось или выглядит неверно — остаётся прежнее значение
+async function getFacts() {
+  let old = {};
+  try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')).facts || {}; } catch (e) {}
+  const out = {};
+  let n = 0;
+  await Promise.all(Object.keys(FACTS).map(async (k) => {
+    const was = old[k] || {}, now = {}, bad = [];
+    let f = {};
+    try { f = factsFrom(await get('/' + k)); } catch (e) { bad.push(e.message); }
+    if (f.a && f.k && f.k > f.a) { bad.push(`детская цена ${f.k} больше взрослой ${f.a}`); f.k = null; }
+    if (f.s && f.e && mins(f.s) >= mins(f.e)) { bad.push(`время ${f.s}-${f.e}`); f.s = f.g = f.e = null; }
+    for (const x of FACTS[k]) {
+      if (f[x]) { now[x] = f[x]; n++; } else { bad.push('нет поля ' + x); if (was[x]) now[x] = was[x]; }
+    }
+    if (bad.length) console.log(`::warning::${k}: ${bad.join('; ')} — оставлены прежние значения`);
+    out[k] = now;
+  }));
+  return { facts: Object.fromEntries(Object.keys(FACTS).map((k) => [k, out[k]])), n };
+}
+
 async function lang(prefix) {
   const [exc, hot, tours] = await Promise.all(['/ekskursii', '/bron-oteley', '/avtorskie-tury'].map((p) => get(prefix + p)));
   const e = cards(exc), h = cards(hot);
@@ -169,8 +214,10 @@ async function lang(prefix) {
   try {
     const data = { updated: new Date().toISOString(), ru: await lang(''), en: await lang('/en') };
     const ns = await addSeasons(data);
+    const fc = await getFacts();
+    data.facts = fc.facts;
     fs.writeFileSync(OUT, JSON.stringify(data, null, 1) + '\n');
-    console.log(`ok: ${data.ru.excursions.length} экскурсий, ${data.ru.hotels.length} отелей, ${data.ru.tours.dates.length} дат тура, ${ns} сезонов отелей`);
+    console.log(`ok: ${data.ru.excursions.length} экскурсий, ${data.ru.hotels.length} отелей, ${data.ru.tours.dates.length} дат тура, ${ns} сезонов отелей, ${fc.n} цен и времён`);
   } catch (e) {
     console.error('Не обновлено, оставлен прежний data.json:', e.message);
     process.exitCode = 1; // чтобы сбой был виден в GitHub Actions, а не выглядел успехом
