@@ -12,9 +12,17 @@ const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g,
 
 async function get(p) {
   if (LOCAL) return fs.readFileSync(path.join(LOCAL, (p.replace(/^\//, '').replace('/', '_') || 'index') + '.html'), 'utf8');
-  const r = await fetch(BASE + p, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36', 'Accept-Language': 'ru,en' }, signal: AbortSignal.timeout(20000) });
-  if (!r.ok) throw new Error(`${p}: ${r.status}`);
-  return r.text();
+  // сайт иногда не принимает соединение с первого раза — до 4 попыток с паузами
+  for (let i = 1; ; i++) {
+    try {
+      const r = await fetch(BASE + p, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh) AppleWebKit/537.36 Chrome/130 Safari/537.36', 'Accept-Language': 'ru,en' }, signal: AbortSignal.timeout(20000) });
+      if (!r.ok) throw new Error(`${p}: ${r.status}`);
+      return await r.text();
+    } catch (e) {
+      if (i === 4 || / 404$/.test(e.message)) throw new Error(`${p}: ${e.message}${e.cause ? ' (' + (e.cause.code || e.cause.message) + ')' : ''}`);
+      await new Promise((ok) => setTimeout(ok, i * 5000));
+    }
+  }
 }
 
 function cards(html) {
