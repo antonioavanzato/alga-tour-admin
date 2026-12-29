@@ -1066,7 +1066,7 @@ function renderStats(live) {
 }
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229145556';
+const ALGA_BUILD = '20261229150220';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1676,6 +1676,16 @@ body::before{background:
 </style>
 <script>
 /* Анимация иконок: только ставит класс .ani, нажатия не перехватывает */
+/* Лёгкий отклик при касании: Android — vibrate, iPhone — системный переключатель вне экрана. Нет поддержки — просто тишина */
+var hapL=null;
+function hapTap(){try{
+  if(navigator.vibrate){navigator.vibrate(10);return}
+  if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
+  if(!hapL){hapL=document.createElement('label');hapL.setAttribute('aria-hidden','true');hapL.style.display='none';
+    var i=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.tabIndex=-1;hapL.appendChild(i);
+    hapL.addEventListener('click',function(e){e.stopPropagation()});document.head.appendChild(hapL)}
+  hapL.click()}catch(err){}}
+document.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))hapTap()},true);
 document.addEventListener('click',function(e){try{
   var b=e.target.closest&&e.target.closest('#tabbar button,#bellBtn,#pushFix,#pkSet,#pkLoginBtn,#logoutBtn,#loginBtn,[data-nav],.d-back,.d-act,.d-del');if(!b)return;
   var nav=b.getAttribute('data-nav');
@@ -1762,7 +1772,6 @@ html,body,.alga-modal,.alga-modal-overlay .alga-modal{background:#fff!important}
 .alga-admin .set-btn.sync-btn{background:#eef6f8!important;color:#0e5f76!important;box-shadow:none!important;border-radius:999px!important}
 /* меню */
 .alga-admin .tabbar{border:0!important;box-shadow:0 10px 34px -14px rgba(16,48,58,.32)!important;background:rgba(255,255,255,.94)!important}
-.alga-admin .tabbar button.on::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#0e5f76}
 .alga-admin .top{margin-left:-14px!important;margin-right:-14px!important}
 html body .alga-admin #vSet .set-btn.sync-btn,html body .alga-admin #vSet .set-btn.sync-btn *{color:#0e5f76!important}
 .alga-admin .set-sync{column-gap:16px!important}.alga-admin .set-sync .set-ic{width:26px!important;min-width:0!important}.alga-admin .set-sync{grid-template-columns:26px 1fr!important}
@@ -1772,6 +1781,17 @@ html body .alga-modal .d-top{background:linear-gradient(to bottom,#0e5f76 0,#127
 /* верхняя полоса под часами: мягкий переход в белый */
 html body::before{height:calc(env(safe-area-inset-top) + 28px)!important;background:linear-gradient(to bottom,#1b819f 0,#2688a6 calc(env(safe-area-inset-top)*.45),#3f9ab5 calc(env(safe-area-inset-top)*.7),#79bbce calc(env(safe-area-inset-top)*.88),#a9d4e0 env(safe-area-inset-top),#d0e7ee calc(env(safe-area-inset-top) + 9px),#ebf5f8 calc(env(safe-area-inset-top) + 18px),#fff calc(env(safe-area-inset-top) + 28px))!important}
 html body .alga-modal .d-top{background:linear-gradient(to bottom,#1b819f 0,#2688a6 calc(env(safe-area-inset-top)*.45),#3f9ab5 calc(env(safe-area-inset-top)*.7),#79bbce calc(env(safe-area-inset-top)*.88),#a9d4e0 env(safe-area-inset-top),#d0e7ee calc(env(safe-area-inset-top) + 9px),#ebf5f8 calc(env(safe-area-inset-top) + 18px),#fff calc(env(safe-area-inset-top) + 28px))!important}
+/* меню: матовое стекло */
+html body .alga-admin .tabbar{background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(228,243,249,.7))!important;-webkit-backdrop-filter:blur(18px) saturate(1.8)!important;backdrop-filter:blur(18px) saturate(1.8)!important;border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(14,95,118,.07),0 0 0 .5px rgba(14,95,118,.12),0 14px 34px -14px rgba(10,65,80,.38)!important}
+html body .alga-admin .tabbar button{color:#5f7d87!important}
+html body .alga-admin .tabbar button.on{color:#0e5f76!important;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.45))!important;box-shadow:inset 0 1px 0 #fff,0 2px 8px -3px rgba(10,65,80,.22)!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){html body .alga-admin .tabbar{background:rgba(247,251,252,.96)!important}}
+/* заявки: каждая на своей светлой подложке */
+html body .alga-admin .list{gap:10px!important}
+html body .alga-admin .row{background:#f4f8fa!important;border:0!important;border-radius:18px!important;padding:16px 16px 16px 34px!important}
+html body .alga-admin .row .rail{left:16px!important;top:25px!important}
+html body .alga-admin .list-head{margin-bottom:10px!important}
 </style>
 </body>
 </html>
