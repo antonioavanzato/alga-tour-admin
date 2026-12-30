@@ -11,7 +11,10 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node miniapp/scrape.js
+      - name: Новые фото с сайта — в папку приложения
+        continue-on-error: true
+        run: npm i --prefix "$RUNNER_TEMP/n" --no-save sharp@0.35.6 && NODE_PATH="$RUNNER_TEMP/n/node_modules" node miniapp/pics.js
       - run: |
           git config user.name "alga-bot"; git config user.email "actions@users.noreply.github.com"
-          git add miniapp/data.json
+          git add miniapp/data.json miniapp/img
           git diff --cached --quiet || (git commit -m "data: обновление с alga-tour.com" && git push)
