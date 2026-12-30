@@ -2,6 +2,7 @@
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>ALGA Maldives</title>
+<link rel="preload" as="image" href="s/tour.webp" fetchpriority="high">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 /* Шрифты вшиты в страницу (файлы woff2 рядом), чтобы не мелькал системный шрифт, — без Google Fonts, открывается в России без VPN */
@@ -987,13 +988,13 @@ function hsKeep(){const v=$('hs');if(v&&v.clientWidth){hsLock=Date.now()+200;v.s
 window.addEventListener('resize',hsKeep);
 const hsPic=(k)=>k==='pre'?PRE.list[PRE.loop[0]][1]:`s/${k}.webp`;
 /* «Пресеты» на главной: зацикленное «до → после» на трёх фото. Крутится только на открытом разделе и всегда начинается с «до» */
-const preLoop=()=>`<div class="bfa" aria-hidden="true">${PRE.loop.map((n)=>`<div><img src="${PRE.list[n][0]}" alt="" draggable="false"><img class="af" src="${PRE.list[n][1]}" alt="" draggable="false"><b></b></div>`).join('')}</div>`;
+const preLoop=()=>`<div class="bfa" aria-hidden="true">${PRE.loop.map((n)=>`<div><img data-src="${PRE.list[n][0]}" alt="" draggable="false"><img class="af" data-src="${PRE.list[n][1]}" alt="" draggable="false"><b></b></div>`).join('')}</div>`;
 const preTag=()=>`<div class="bft" aria-hidden="true"><i>${L==='ru'?'До':'Before'}</i><i>${L==='ru'?'После':'After'}</i></div>`;
 function home(){
   if($('hs')){hsLive();return}
   const act=(k)=>k==='ask'?`<div class="hc"><button type="button" onclick="openUrl('https://wa.me/79154534754')">WhatsApp</button><button type="button" onclick="try{tg.openTelegramLink('https://t.me/katerinamaldives')}catch(e){openUrl('https://t.me/katerinamaldives')}">Telegram</button><button type="button" onclick="openUrl(IG)">Instagram</button><button type="button" onclick="shareApp()">${HTX.share}</button></div>`
     :`${k==='tour'?'<div class="hd" id="hsDates"></div>':''}<button type="button" class="hgo" onclick="hsGo.${k}()"><span>${HTX[k][2]}</span><i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 12h15M13.500 6l6 6-6 6"/></svg></i></button>`;
-  $('home').innerHTML=`<div id="hs">${HS.map((k,i)=>`<article class="sl s-${k}"><img class="bg" src="${hsPic(k)}" alt="" draggable="false">${k==='pre'?preLoop():`<img src="${hsPic(k)}" alt="" draggable="false">`}<u></u><u></u><s></s><s></s><div class="hm">${k==='pre'?preTag():''}<h1>${HTX[k][0]}</h1><p>${HTX[k][1]}${k==='tour'?'<span id="hsNear"></span>':k==='exc'?'<span id="hsFrom"></span>':''}</p>${act(k)}</div></article>`).join('')}</div>
+  $('home').innerHTML=`<div id="hs">${HS.map((k,i)=>`<article class="sl s-${k}"><img class="bg" ${i?'data-src':'src'}="${hsPic(k)}" alt="" draggable="false">${k==='pre'?preLoop():`<img ${i?'data-src':'src'}="${hsPic(k)}" alt="" draggable="false">`}<u></u><u></u><s></s><s></s><div class="hm">${k==='pre'?preTag():''}<h1>${HTX[k][0]}</h1><p>${HTX[k][1]}${k==='tour'?'<span id="hsNear"></span>':k==='exc'?'<span id="hsFrom"></span>':''}</p>${act(k)}</div></article>`).join('')}</div>
   <div class="ban">${brand()}</div>
   <nav id="hsRail" aria-label="${HTX.nav}">${HS.map((k,i)=>`<button type="button" onclick="hsTo(${i})"><i>${HI[k]}</i><span>${HTX[k][3]}</span></button>`).join('')}</nav>`;
   const v=$('hs');let end=0;
@@ -1361,11 +1362,13 @@ function tourPromo(){const n=nextTour();const ru=L==='ru';
   return `<div class="tp" onclick="openForm('author'${n?`,null,'${n.start}','${n.end}'`:''})"><img src="${TOUR_IMG}" alt=""><div><span class="hit">${T.hit}</span><b>${T.tour}</b><small>${T.tourS}${n?` · ${ru?'ближайший':'next'} ${fmt(n.start)}`:''}</small></div><span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>`}
 
 home();
-/* Заставка уходит, когда фото главной загружены и раскодированы: не раньше 2,2 с и не позже 5 с. Потом тихо догружаем фото разделов */
-(function(){const sp=$('splash'),t0=Date.now();let gone=false;
-  const hide=()=>{if(gone)return;gone=true;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600);setTimeout(warm,300)},Math.max(0,2200-(Date.now()-t0)))};
+/* Заставка ждёт только первое фото: не меньше 0,9 с (логотип успевает показаться) и не дольше 2,5 с.
+   Фото остальных разделов начинают грузиться сразу после первого, фото списков — когда загружены и они */
+(function(){const sp=$('splash'),t0=Date.now(),hs=$('home');let gone=false,went=false;
+  const hide=()=>{if(gone)return;gone=true;setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),600)},Math.max(0,900-(Date.now()-t0)))};
   const dec=(m)=>m.decode?m.decode().catch(()=>{}):Promise.resolve();
-  Promise.all([...$('home').querySelectorAll('img')].map(dec)).then(hide);setTimeout(hide,5000);
+  const rest=()=>{if(went)return;went=true;const a=[...hs.querySelectorAll('img[data-src]')];a.forEach((m)=>{m.src=m.dataset.src;m.removeAttribute('data-src')});Promise.all(a.map(dec)).then(warm)};
+  Promise.all([...hs.querySelectorAll('.s-tour img')].map(dec)).then(()=>{hide();rest()});setTimeout(()=>{hide();rest()},2500);
   const keep=[];function warm(){const c=navigator.connection;if(c&&c.saveData)return;const d=D&&D[L]||{};
     const q=[...new Set([...(d.excursions||[]),...(d.hotels||[]),...resCards()].map((x)=>x.img).concat('dive.jpg',TOUR_IMG,VIP_IMG,PRE.feat,PRE.list.flat()).filter(Boolean))];
     const next=()=>{const u=q.shift();if(!u)return;const m=new Image();keep.push(m);m.onload=m.onerror=next;m.src=u};for(let i=0;i<4;i++)next()}
