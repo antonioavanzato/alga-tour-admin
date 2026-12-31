@@ -500,7 +500,11 @@ function askClose(){if(AQ)AQ.ctl.close()}
 function aqIsOpen(){return !!(AQ&&AQ.ctl.isOpen())}
 /* плавающая кнопка «Вопрос»: видна на главной и в списках, на формах прячется */
 function aqFabSync(){var f=document.getElementById('aqfab');if(!f)return;var on=document.querySelector('.v.on'),id=on?on.id:'home';
- f.classList.toggle('off',!(/^(home|list)$/.test(id)&&!(AQ&&!AQ.w.hidden)))}
+ f.classList.toggle('off',!(/^(home|list)$/.test(id)&&!(AQ&&!AQ.w.hidden))||(id==='list'&&aqFabDown))}
+/* в списках кнопка прячется, пока листают вниз, чтобы не закрывать «Забронировать», и возвращается при движении вверх */
+var aqFabDown=false,aqFabY=0;
+window.addEventListener('scroll',function(){if(document.body.style.position==='fixed')return;var y=Math.max(0,window.scrollY),max=document.documentElement.scrollHeight-innerHeight;if(y>max)return;
+ if(y<40)aqFabDown=false;else if(Math.abs(y-aqFabY)<8)return;else aqFabDown=y>aqFabY;aqFabY=y;aqFabSync()},{passive:true});
 document.addEventListener('DOMContentLoaded',function(){var f=document.createElement('button');f.type='button';f.id='aqfab';f.className='aqfab off';f.setAttribute('aria-label',aqTx('Задать вопрос','Ask a question'));
  f.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.500c4.700 0 8.500 3.200 8.500 7.200s-3.800 7.200-8.500 7.200c-1 0-2-.1-2.900-.4L5 20l.8-3.300c-1.400-1.300-2.300-3-2.300-5 0-4 3.800-7.200 8.500-7.200z"/>'+[8.5,12,15.500].map(function(x){return '<circle cx="'+x+'" cy="11.700" r="1" fill="currentColor" stroke="none"/>'}).join('')+'</svg><span>'+aqTx('Вопрос','Ask')+'</span>';
  f.onclick=function(){try{aqTg().HapticFeedback.impactOccurred('light')}catch(e){}askOpen()};document.body.appendChild(f);
@@ -541,7 +545,7 @@ en:{hi:'ALGA · Maldives',sub:'Excursions, hotels and tours on Maafushi',exc:'Ex
 const EXC_OPT=[['akuly','АКУЛЫ ПЕСЧАНАЯ КОСА ДЕЛЬФИНЫ СКАТЫ'],['kitov','СНОРКЛИНГ С КИТОВОЙ АКУЛОЙ'],['kaafu','HALF DAY'],['akvarium','АКВАРИУМ И МАЛЕ'],['male','МАЛЕ — СТОЛИЦА МАЛЬДИВ']];
 const HOT_OPT=[['palms_hotel','THE PALMS THOODOO'],['thod','THE PALMS THOODOO'],['grand','KAANI GRAND'],['kaani-palm','KAANI PALM HOTEL'],['arena','ARENA BEACH HOTEL'],['icom','ICOM BLUE MAAFUSHI']];
 const RESORTS=['OLHUVELHI SUN SIYAM','ADAARAN CLUB RANHALI','FIHALHOHI ISLAND','CENTARA RAS FUSHI'];
-const ISL=['Мале','Хулуле','Маафуши','Гули','Рашиду'];
+const ISL=['Мале','Хулуле','Маафуши','Гули','Рашиду'],ISL_EN=['Malé','Hulhulé','Maafushi','Gulhi','Rasdhoo']; /* в заявку всегда уходит русское название */
 const RES_IMG=['img/Ft7wMIg6tEdLZjtnYppPxQ.webp', 'img/OTtHS3NQe9MqVtvcamDkrQ.webp', 'img/M6MSmCziX51dTrMN6KUElg.webp', 'img/wS7cSp-uxzsvEonzwMSM1w.webp'];
 const RES_URL=['olhuveli-sun-siyam','adaaran-club-ranhali','fihalhohi-island-resort','centara-ras-fushi-resort'];
 const RES_TXT={ru:[['Sun Siyam · Всё включено','Olhuveli Sun Siyam','Трансфер на катере, обед шведский стол, напитки, бассейны и пляжная зона.','{ss:a}','дети 2–12 лет — {ss:k}'],['Club · Безлимитный бар','Adaaran Club Ranhali','Трансфер на катере, обед шведский стол, безлимитный алкоголь и Wi-Fi на острове.','{ad:a}','дети 2–12 лет — {ad:k}'],['Риф · Скаты и акулы','Fihalhohi Island Resort','15–20 минут на катере с Маафуши, обед шведский стол, безлимитные напитки и риф со скатами и акулами.','{fi:a}','дети 2–12 лет — {fi:k}'],['Без детей до 12 · {ce:s0}–{ce:e}','Centara Ras Fushi','Безлимитные напитки, обед, бассейн и пляж с {ce:s0} до {ce:e}.','{ce:a}','с детьми до 12 лет нельзя']],
@@ -559,11 +563,16 @@ const esc=(s)=>String(s||'').replace(/[&<>"]/g,(m)=>({'&':'&amp;','<':'&lt;','>'
 /* сегодня по часам телефона, а не по Гринвичу */
 const todayL=()=>{const x=new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 const fmt=(iso)=>iso.split('-').reverse().slice(0,2).join('.');
-function show(id){document.body.classList.toggle('vipb',id==='form'&&KIND==='vip');document.querySelectorAll('.v').forEach((v)=>{v.classList.toggle('on',v.id===id);v.classList.remove('first','enter');if(v.id===id){void v.offsetWidth;v.classList.add('enter')}});animDone=true;scrollTo(0,0);document.body.classList.toggle('hm-on',id==='home');if(id==='home')hsKeep();
+/* история экранов: «Назад» (наша кнопка, кнопка Telegram и жест от края) ведёт на предыдущий экран и на то же место в нём */
+let NAV=[];
+function navTo(id){const v=document.querySelector('.v.on'),cur=v?v.id:'home';if(id==='home'||id==='done'){NAV=[];return}
+  const i=NAV.findIndex((x)=>x.id===id);if(i>=0){NAV.length=i;return}if(cur!==id&&cur!=='home'&&cur!=='done')NAV.push({id:cur,y:window.scrollY||0})}
+function goBack(){const x=NAV.pop();if(!x){show('home');return}show(x.id,x.y)}
+function show(id,y){if(y==null)navTo(id);document.body.classList.toggle('vipb',id==='form'&&KIND==='vip');document.querySelectorAll('.v').forEach((v)=>{v.classList.toggle('on',v.id===id);v.classList.remove('first','enter');if(v.id===id){void v.offsetWidth;v.classList.add('enter')}});animDone=true;scrollTo(0,y||0);document.body.classList.toggle('hm-on',id==='home');if(id==='home')hsKeep();
   try{id==='home'?tg.BackButton.hide():tg.BackButton.show()}catch(e){}
   /* свайп вниз сворачивает приложение — на внутренних экранах выключаем, чтобы не мешал жесту «назад» */
   try{id==='home'?tg.enableVerticalSwipes():tg.disableVerticalSwipes()}catch(e){}}
-try{tg.BackButton.onClick(()=>{if(typeof preClose==='function'&&preClose())return;if(typeof aqIsOpen==='function'&&aqIsOpen()){askClose();return}show('home')})}catch(e){}
+try{tg.BackButton.onClick(()=>{if(typeof preClose==='function'&&preClose())return;if(typeof aqIsOpen==='function'&&aqIsOpen()){askClose();return}const z=document.querySelector('.xz');if(z){z.remove();return}goBack()})}catch(e){}
 /* Жест «назад»: свайп от левого края вправо — то же, что кнопка «Назад» Telegram */
 function edgeBack(can,cur,go){var sx=0,sy=0,act=false,lock=0,el=null,dx=0;
   function reset(anim){if(!el)return;var e=el;e.style.transition=anim?'transform .22s cubic-bezier(.2,.8,.2,1)':'';e.style.transform='';if(anim)setTimeout(function(){e.style.transition=''},240)}
@@ -573,7 +582,7 @@ function edgeBack(can,cur,go){var sx=0,sy=0,act=false,lock=0,el=null,dx=0;
     if(lock===1)el.style.transform='translateX('+Math.max(0,Math.min(dx,innerWidth))*.35+'px)'},{passive:true});
   function end(){if(!act)return;act=false;if(lock!==1)return;var ok=dx>80;reset(true);if(ok){try{tg.HapticFeedback.impactOccurred('light')}catch(_){}go()}}
   document.addEventListener('touchend',end,{passive:true});document.addEventListener('touchcancel',function(){if(act&&lock===1)reset(true);act=false},{passive:true})}
-edgeBack(function(){var v=document.querySelector('.v.on');return !!v&&v.id!=='home'&&!aqIsOpen()&&!document.querySelector('.sh,.xz')},function(){return document.querySelector('.v.on')},function(){show('home')});
+edgeBack(function(){var v=document.querySelector('.v.on');return !!v&&v.id!=='home'&&!aqIsOpen()&&!document.querySelector('.sh,.xz')},function(){return document.querySelector('.v.on')},goBack);
 /* Свайп вниз по экрану при открытой клавиатуре — спрятать клавиатуру (в любом окне заполнения) */
 (function(){let y0=null;const typing=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.type!=='checkbox'};
   document.addEventListener('touchstart',(e)=>{y0=typing()&&e.touches.length===1?e.touches[0].clientY:null},{passive:true,capture:true});
@@ -652,7 +661,7 @@ function card(c,kind,i){return `<div class="c tap" onclick="if(!event.target.clo
 const dvCard=()=>`<div class="c tap" onclick="if(!event.target.closest('button,a'))diving()"><img src="dive.jpg" alt=""><div class="b"><h3>${T.div}</h3><p>${DV.p.map((p)=>esc(p[0])).join(' · ')}</p>
   <div class="acts"><button class="btn g" onclick="diving()">${T.more}</button> <button class="btn" onclick="hap();openForm('diving')">${T.book}</button></div></div></div>`;
 function list(kind){const arr=kind==='resorts'?resCards():(D&&D[L][kind])||[];
-  $('list').innerHTML=`<button class="back" onclick="show('home')">${T.back}</button><h2>${kind==='hotels'?T.hot:kind==='resorts'?T.res:T.exc}</h2>${arr.map((c,i)=>card(c,kind,i)).join('')}${kind==='excursions'?dvCard():''}${tourPromo()}${contacts()}`;show('list')}
+  $('list').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button><h2>${kind==='hotels'?T.hot:kind==='resorts'?T.res:T.exc}</h2>${arr.map((c,i)=>card(c,kind,i)).join('')}${kind==='excursions'?dvCard():''}${tourPromo()}${contacts()}`;show('list')}
 /* Поделиться и Instagram — как в мини-приложении Avanzato */
 const APP_LINK='https://t.me/Alga_Maldives_bot?startapp',IG='https://instagram.com/alga_tours';
 function extras(){const ru=L==='ru';return `<div class="ex"><button type="button" class="xb" onclick="shareApp()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L7.5 7.5M12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12"/></svg><span>${ru?'Поделиться':'Share'}<small>${ru?'с другом':'with a friend'}</small></span></button><button type="button" class="xb" onclick="openUrl(IG)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor" stroke="none"/></svg><span>Instagram<small>@alga_tours</small></span></button></div>`}
@@ -688,17 +697,18 @@ function openForm(kind,idx,ds,de,pre){KIND=kind;if(kind==='author'&&!ds){const n
   if(kind==='diving'){title=T.div;f=`<label>${T.date}</label>${dt('diving_date')}<label>${T.people}</label>${n('diving_people_count')}`}
   const vip=kind==='vip';
   const u=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;const name=u&&u.first_name?u.first_name:'';
-  $('form').innerHTML=`<button class="back" onclick="show('home')">${T.back}</button>${vip?vipHead():`<h2>${title}</h2>`}
+  $('form').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button>${vip?vipHead():`<h2>${title}</h2>`}
   <form id="f" onsubmit="return send(event)"><input class="hp" name="company" tabindex="-1" autocomplete="off">${f}
   <label>${T.fio}</label><input name="fio" value="${esc(name)}" maxlength="199" autocomplete="given-name" placeholder="${L==='ru'?'Иван':'John'}">
   <label>${T.phone}</label><input name="phone" type="tel" inputmode="tel" placeholder="${L==='ru'?'+7 (999) 123-45-67':'+44 7700 900123'}" autocomplete="tel" oninput="phoneInput(this,event)" onblur="if(L==='ru'&&this.value)this.value=ruMask(ruDigits(this.value))" onfocus="if(!this.value)this.value=L==='ru'?'+7 ':'+'">
-  ${vip?'':`  <label>${T.isl}</label><select name="departure_island">${ISL.map((i)=>`<option>${i}</option>`).join('')}<option value="other">${T.other}</option></select>
+  ${vip?'':`  <label>${T.isl}</label><select name="departure_island">${ISL.map((i,k)=>`<option value="${i}">${L==='ru'?i:ISL_EN[k]}</option>`).join('')}<option value="other">${T.other}</option></select>
   <input name="isl_other" style="display:none;margin-top:8px" placeholder="${T.other}">
   <label class="chk"><input type="checkbox" name="private_transfer" value="Да"> ${T.priv}</label>
   <label>${T.notes}</label><textarea name="important_notes"></textarea>`}
   <label class="chk"><input type="checkbox" id="agree" onchange="$('sb').disabled=!this.checked"> <span>${T.agree}</span></label>
   <div class="err" id="err"></div><button class="btn f" id="sb" disabled>${vip?VT.btn:T.send}</button>${vip?`<p class="vipn">${VT.note}</p>`:''}</form>`;
   formRestore(kind,idx!=null,!!ds);
+  if(kind==='hotel')dateLink('check_in_date','check_out_date',1);if(kind==='author')dateLink('author_date_start','author_date_end',0);
   if(pre)$('f').important_notes.value=(L==='ru'?'Программа: ':'Program: ')+pre;
   $('f').addEventListener('input',()=>formSave(kind));$('f').addEventListener('change',()=>formSave(kind));
   addClear();if(!vip&&$('f').departure_island.value==='other')$('f').isl_other.parentNode.style.display='block';flapDates($('form'));show('form')}
@@ -716,6 +726,11 @@ function formRestore(kind,keepPick,keepDates){const f=$('f');const data=Object.a
     if(el.type==='checkbox')el.checked=!!v;else if(v!==''&&v!=null){if(el.tagName==='SELECT'&&![...el.options].some((o)=>o.value===v))continue;el.value=v}}
   if(KIND==='author'){const s=f.author_date_start&&f.author_date_start.value;document.querySelectorAll('#tdates .dc').forEach((c)=>c.classList.toggle('on',(c.getAttribute('onclick')||'').includes("'"+s+"'")))}}
 function formClear(kind){fPut(kind,{});const c=fGet('common');delete c.important_notes;fPut('common',c)}
+/* начало сдвинули за конец — конец едет следом, число дней сохраняется; если конец и так позже, его не трогаем */
+function dateLink(a,b,min){const f=$('f'),A=f.elements[a],B=f.elements[b];if(!A||!B)return;let end='',days=min;const D1=864e5;
+  const mark=()=>{end=B.value;days=A.value&&end?Math.max(min,Math.round((Date.parse(end)-Date.parse(A.value))/D1)):min};mark();
+  A.addEventListener('focus',mark);A.addEventListener('change',()=>{if(!A.value||!end)return;const least=new Date(Date.parse(A.value)+min*D1).toISOString().slice(0,10);
+    B.value=end>=least?end:new Date(Date.parse(A.value)+days*D1).toISOString().slice(0,10)})}
 function addClear(){document.querySelectorAll('#f input[name=fio],#f input[name=phone],#f input[name=isl_other],#f textarea').forEach((el)=>{const w=document.createElement('div');w.className='cw';el.parentNode.insertBefore(w,el);w.appendChild(el);if(el.style.display==='none'){w.style.display='none';el.style.display='';const sel=el.form.departure_island;sel.addEventListener('change',()=>{w.style.display=sel.value==='other'?'block':'none'})}const b=document.createElement('button');b.type='button';b.className='clr';b.setAttribute('aria-label','×');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>';const u=()=>b.style.display=el.value?'flex':'none';b.onclick=()=>{el.value='';u();el.focus()};el.addEventListener('input',u);w.appendChild(b);u()})}
 function dCard(x,i,len,act,on){const r=len%3,w=i>=len-r?(r===1?' w6':' w3'):'';const n=Math.round((new Date(x.end)-new Date(x.start))/864e5)+1;return `<button type="button" class="dc${w}${on}" onclick="${act}"><b>${fmt(x.start)}</b><span>${fmt(x.end)}</span><small>${isNaN(n)?'':L==='ru'?n+' '+(n%10===1&&n%100!==11?'день':n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'дня':'дней'):n+' days'}</small></button>`}
 function pickTour(el,s,e){document.querySelectorAll('#tdates .dc').forEach((c)=>c.classList.toggle('on',c===el));const f=$('f');f.author_date_start.value=s;f.author_date_end.value=e}
@@ -776,7 +791,7 @@ en:{tile:'Maldives Presets',tileS:'5 presets + 5 LUTs · Anton Avanzato',price:'
 const hap=(t)=>{try{t==='ok'?tg.HapticFeedback.notificationOccurred('success'):t==='err'?tg.HapticFeedback.notificationOccurred('error'):tg.HapticFeedback.impactOccurred('light')}catch(e){}};
 let pIdx=0,pTaught=false;
 function presets(){hap();
-  $('pres').innerHTML=`<button class="back" onclick="show('home')">${T.back}</button><h2>${PT.title}</h2>
+  $('pres').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button><h2>${PT.title}</h2>
   <img class="pf" src="${PRE.feat}" alt=""><p class="lede">${PT.lede}</p>
   <div class="stats"><div><b>5</b><small>${PT.n1}</small></div><div><b>5</b><small>${PT.n2}</small></div><div><b>4</b><small>${PT.n3}</small></div></div>
   <div class="sec">${PT.view}</div>
@@ -790,7 +805,6 @@ function presets(){hap();
   setTimeout(()=>PRE.list.forEach((x)=>x.forEach((u)=>{new Image().src=u})),800)}
 function cmpAt(pct){pct=Math.max(0,Math.min(100,pct));const a=$('pa'),h=$('ha');if(!a)return;a.style.clipPath=`inset(0 0 0 ${pct}%)`;h.style.left=pct+'%'}
 function setP(i){pIdx=i;document.querySelectorAll('#pchips .chip').forEach((c,j)=>c.classList.toggle('on',j===i));
-  const ch=document.querySelectorAll('#pchips .chip')[i];if(ch)ch.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
   $('pn').textContent=PT.names[i]+(PT.sub[i]?' · '+PT.sub[i]:'');const w=$('cmp');w.classList.add('ld');const [b,a]=PRE.list[i];let n=0;
   const go=()=>{if(++n<2||pIdx!==i)return;$('pb').src=b;$('pa').src=a;cmpAt(50);w.classList.remove('ld');if(!pTaught){pTaught=true;teach()}};
   [b,a].forEach((u)=>{const im=new Image();im.onload=im.onerror=go;im.src=u})}
@@ -843,12 +857,11 @@ const XTERMS={"ru":[["Предоплата","$10 с человека за каж
 /* ───── Экран экскурсии: тексты перенесены с сайта вручную (XD), цена, время и главное фото — из data.json ───── */
 const XT={ru:{places:'Что увидим',inc:'Включено',exc:'Не включено',prog:'Программа',prices:'Цена',gal:'Фото',terms:'Условия бронирования',adult:'С человека',site:'Страница на сайте'},
  en:{places:'What you will see',inc:'Included',exc:'Not included',prog:'Itinerary',prices:'Price',gal:'Photos',terms:'Booking terms',adult:'Per person',site:'Page on the website'}}[L];
-let xFrom='home';
 const xSlug=(c)=>c.url.toLowerCase().replace(/\/+$/,'').split('/').pop();
 function openExc(i){const c=((D&&D[L].excursions)||[])[i];if(!c)return;const X=XD[xSlug(c)],x=X&&fxo(X[L]);if(!x){openUrl(c.url);return}
-  hap();xFrom=document.querySelector('.v.on').id;const li=(a,cl)=>`<ul class="xl${cl||''}">${a.map((t)=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  hap();const li=(a,cl)=>`<ul class="xl${cl||''}">${a.map((t)=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   const pr=[[XT.adult,c.price||''],...x.prices.filter((p)=>/дрон|drone/i.test(p[0]))].filter((p)=>p[1]);
-  $('xd').innerHTML=`<button class="back" onclick="show(xFrom)">${T.back}</button>
+  $('xd').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button>
   <div class="xh">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div class="xht"><div class="l">${esc(c.label)}</div><h2>${esc(c.title)}</h2><div class="xtm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(x.time)}</div></div></div>
   <p class="lede">${esc(c.text)}</p>
   <div class="sec">${XT.prices}</div><div class="xp">${pr.map((p)=>`<div><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')}</div>
@@ -884,7 +897,7 @@ const HD={"otel-kaani-palm-hotel":{"seasons":[{"ru":"С 1 ноября по 20 �
 const HTERMS={ru:['Предоплата за тур 20% от общей стоимости.','2000 рублей не возвратная сумма, даже при отмене бронирования.','Предоплата осуществляется в рублях по актуальному курсу USD — Россельхоз Банк (покупка), остальная сумма в долларах при заселении на месте (или картой в отеле, но требуется консультация по картам).'],
  en:['Prepayment for the tour is 20% of the total cost.','50 USD non-refundable, even if the booking is canceled.']}[L];
 const HT={ru:{seas:'Цены по сезонам',hint:'Нажмите на таблицу, чтобы увеличить',pay:'Предоплата',gal:'Фото'},en:{seas:'Rates by season',hint:'Tap the table to enlarge',pay:'Prepayment',gal:'Photos'}}[L];
-let hFrom='home',hCur=0;
+let hCur=0;
 /* Данные отеля: сезоны с сайта (data.json, c.seasons), нет их — запасные из HD. Прошедшие не показываем, если есть действующие */
 function hD(c){const h=HD[xSlug(c)],ss=c.seasons&&c.seasons.length?c.seasons:h&&h.seasons;if(!ss||!ss.length)return null;
   const t=todayL(),live=ss.filter((s)=>{const r=hR(s);return !r||r[1]>=t});return {seasons:live.length?live:ss,gal:(h&&h.gal)||[]}}
@@ -892,8 +905,8 @@ const hR=(s)=>s.start&&s.end?[s.start,s.end]:hRange(s.en);
 /* первый ещё не закончившийся сезон; даты не разобрались — первый в списке, все прошли — последний */
 function hNow(ss){const t=todayL(),r=ss.map(hR),k=r.findIndex((x)=>!x||x[1]>=t);return k<0?ss.length-1:k}
 function openHotel(i){const c=((D&&D[L].hotels)||[])[i];if(!c)return;const H=hD(c);if(!H){openUrl(c.url);return}
-  hap();hFrom=document.querySelector('.v.on').id;hCur=hNow(H.seasons);
-  $('xd').innerHTML=`<button class="back" onclick="show(hFrom)">${T.back}</button>
+  hap();hCur=hNow(H.seasons);
+  $('xd').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button>
   <div class="xh">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div class="xht"><div class="l">${esc(c.label)}</div><h2>${esc(c.title)}</h2></div></div>
   <p class="lede">${esc(c.text)}</p>
   ${H.gal.length?`<div class="sec">${HT.gal}</div><div class="xgal">${H.gal.map((g,k)=>`<img src="${esc(g)}" alt="" loading="lazy" onclick="hZoom(${i},${k})">`).join('')}</div>`:''}
@@ -937,7 +950,7 @@ const RD=[
 const RT={ru:{price:'Цена',inc:'Включено',about:'О резорте',gal:'Фото',book:'Как забронировать'},en:{price:'Price',inc:'Included',about:'About the resort',gal:'Photos',book:'How to book'}}[L];
 function openResort(i){const c=resCards()[i],R=RD[i]&&fxo(RD[i][L]);if(!R){openUrl(c.url);return}hap();
   const G=RGAL[RES_URL[i]]||[];
-  $('xd').innerHTML=`<button class="back" onclick="list('resorts')">${T.back}</button>
+  $('xd').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button>
   <div class="xh"><img src="${esc(c.img)}" alt=""><div class="xht"><div class="l">${esc(c.label)}</div><h2>${esc(c.title)}</h2><div class="xtm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(R.time)}</div></div></div>
   ${R.warn?`<p class="xn xw">${esc(R.warn)}</p>`:''}
   <div class="sec">${RT.price}</div><div class="xp">${R.prices.map((p)=>`<div><span>${esc(p[0])}</span><b>${esc(p[1])}</b></div>`).join('')}</div>
@@ -971,7 +984,7 @@ en:{title:'Diving in the Maldives',lede:'Whether you’re taking your very first
   ['Advanced Open Water Diver Course','2–3 days','For certified divers who want to improve their skills, gain confidence underwater and access more exciting dive sites through a series of adventure dives.',[['Adventure dives may include',['Deep diving','Underwater navigation','Drift diving','Night diving','Underwater photography']],['Certification benefits',['Enhanced diving skills and confidence','Dive up to 30 meters (100 feet)','Access to a wider range of dive sites','Improved safety and underwater awareness']]],'Requirement: Open Water Diver certification or equivalent.']],
  w:[['Safety first','International safety standards and the highest level of operation'],['Certified instructors','Experienced professionals who love the underwater world'],['Premium equipment','Modern, well-maintained gear from leading brands'],['Photo & video included','Take home unforgettable memories']]}}[L];
 function diving(){hap();
-  $('xd').innerHTML=`<button class="back" onclick="list('excursions')">${T.back}</button><div class="xh"><img src="dive.jpg" alt=""><div class="xht"><h2>${DV.title}</h2></div></div><p class="lede">${DV.lede}</p>
+  $('xd').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button><div class="xh"><img src="dive.jpg" alt=""><div class="xht"><h2>${DV.title}</h2></div></div><p class="lede">${DV.lede}</p>
   ${DV.p.map((p,k)=>`<details class="dvp" data-n="${esc(p[0])}"${k?'':' open'}><summary><span class="dvn">${k+1}</span><span><b>${esc(p[0])}</b>${p[1]?`<small>${esc(p[1])}</small>`:''}</span></summary><p>${esc(p[2])}</p>${p[3].map((b)=>`<div class="dvh">${esc(b[0])}</div><ul class="xl">${b[1].map((t)=>`<li>${esc(t)}</li>`).join('')}</ul>`).join('')}${p[4]?`<p class="xn">${esc(p[4])}</p>`:''}</details>`).join('')}
   <div class="sec">${DV.why}</div><div class="cg">${DV.w.map((x)=>`<div><b>${esc(x[0])}</b><small>${esc(x[1])}</small></div>`).join('')}</div>
   ${tourPromo()}
