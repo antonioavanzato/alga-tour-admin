@@ -4,6 +4,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const sharp = require('sharp');
 const DIR = path.join(__dirname, 'img');
 const LIST = process.argv[2];
@@ -30,6 +31,17 @@ async function one(u, table) {
 (async () => {
   fs.mkdirSync(DIR, { recursive: true });
   const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'data.json'), 'utf8'));
+  // фото, вшитое сайтом прямо в страницу (data:…), выносим в файл как есть — data.json становится легче в несколько раз
+  let cut = 0;
+  for (const l of ['ru', 'en']) for (const c of [...d[l].excursions, ...d[l].hotels]) {
+    const m = /^data:image\/(jpeg|png|webp);base64,(.+)$/.exec(c.img || '');
+    if (!m) continue;
+    const b = Buffer.from(m[2], 'base64');
+    const f = crypto.createHash('sha1').update(b).digest('hex').slice(0, 16) + '.' + m[1].replace('jpeg', 'jpg');
+    fs.writeFileSync(path.join(DIR, f), b);
+    c.img = 'img/' + f; cut++;
+  }
+  if (cut) fs.writeFileSync(path.join(__dirname, 'data.json'), JSON.stringify(d, null, 1) + '\n');
   const all = new Map(); // адрес → таблица цен?
   if (LIST) for (const l of fs.readFileSync(LIST, 'utf8').split('\n')) if (l.trim()) { const [u, t] = l.trim().split(/\s+/); all.set(u, t === 'table'); }
   for (const l of ['ru', 'en']) for (const c of [...d[l].excursions, ...d[l].hotels]) {
