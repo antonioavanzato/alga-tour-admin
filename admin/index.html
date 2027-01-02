@@ -766,8 +766,8 @@ function nights(b) { const a = isoDay(b.date1), z = isoDay(b.date2); return a &&
 function when(b) {
   const t = isoDay(b.date1); if (t === null) return null;
   const n = Math.round((t - todayTs()) / 864e5);
-  if (n < 0) { const z = isoDay(b.date2); if (z !== null && z >= todayTs()) return ['Идёт сейчас', 'hot']; return ['Прошла', 'past']; }
-  if (n === 0) return ['Сегодня', 'hot'];
+  if (n < 0) { const z = isoDay(b.date2); if (z !== null && z >= todayTs()) return ['Идёт сейчас', 'hot now']; return ['Прошла', 'past']; }
+  if (n === 0) return ['Сегодня', 'hot tdy'];
   if (n === 1) return ['Завтра', 'hot'];
   return ['Через ' + n + ' ' + plural(n, 'день', 'дня', 'дней'), ''];
 }
@@ -875,7 +875,7 @@ function row(b, i, showStatus) {
     w ? `<span class="when ${w[1]}">${w[0]}</span>` : '',
     showStatus ? `<span class="pill ${STATUS[st].cls}">${STATUS[st].label}</span>` : wt ? `<span class="age${wt[1] ? ' late' : ''}">ждёт ${wt[0]}</span>` : '',
   ].join('');
-  return `<button type="button" class="row${isTmr(b) ? ' tmr' : ''}" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
+  return `<button type="button" class="row${isTmr(b) ? ' tmr' : ''}${st === 'cancel' ? ' off' : ''}" data-id="${esc(b.id)}" style="animation-delay:${Math.min(i, 10) * 25}ms">
     <span class="rail" style="background:${TYPE_COLOR[t] || '#2bbdee'}"></span>
     <span style="min-width:0"><span class="nm-line"><span class="nm">${esc(b.fio) || '—'}</span>${t === 'vip' ? VIP_B : ''}${srcBadge(b)}</span>
       <span class="sv" style="display:block">${esc(TYPE_LABEL[t] || t)}${b.service && b.service !== TYPE_LABEL[t] ? ' · ' + esc(b.service) : ''}</span>
@@ -948,7 +948,7 @@ function openModal(id) {
     </div>
     <div class="d-body">
       <div>
-        <div class="d-type"><i style="background:${TYPE_COLOR[t] || '#2bbdee'}"></i>${esc(TYPE_LABEL[t] || t)}${w ? ' · ' + w[0] : ''}</div>
+        <div class="d-type"><i style="background:${TYPE_COLOR[t] || '#2bbdee'}"></i>${esc(TYPE_LABEL[t] || t)}${w ? (/ (now|tdy)$/.test(w[1]) && st !== 'cancel' ? ` <span class="when ${w[1]}">${w[0]}</span>` : ' · ' + w[0]) : ''}</div>
         <h3 class="d-svc">${esc(b.fio) || '—'}</h3>
         ${b.service && b.service !== TYPE_LABEL[t] ? `<div style="color:var(--muted);font-weight:600;margin-top:4px">${esc(b.service)}</div>` : ''}
       </div>
@@ -1138,7 +1138,7 @@ $('vStats').addEventListener('click', (e) => {
 });
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20270102160500';
+const ALGA_BUILD = '20270102172000';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1904,6 +1904,15 @@ html body .alga-admin .row.tmr{background:#fff4e2!important;box-shadow:inset 0 0
 .row.tmr .when::before{content:"";width:6px;height:6px;border-radius:50%;background:#fff;animation:tmrP 1.6s ease-in-out infinite}
 .alga-admin .seg .tmr-b{position:absolute;top:-9px;right:-3px;z-index:2;font:700 9.5px/1 var(--body);padding:4px 6px;border-radius:99px;background:#e8912a;color:#fff;box-shadow:0 0 0 2px #fff;pointer-events:none;animation:tmrB 2.4s ease-in-out infinite}
 @keyframes tmrP{0%,100%{opacity:1}50%{opacity:.25}}@keyframes tmrB{0%,70%,100%{transform:none}80%{transform:scale(1.12)}}
+/* «Идёт сейчас» и «Сегодня»: живая метка; у отменённых заявок остаётся обычный текст */
+:is(.row:not(.off),.d-type) .when.now,:is(.row:not(.off),.d-type) .when.tdy{position:relative;display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 10px;border-radius:99px;color:#fff!important;font-weight:700!important;overflow:hidden;isolation:isolate}
+:is(.row:not(.off),.d-type) .when.now{background:#0b7a55!important}:is(.row:not(.off),.d-type) .when.tdy{background:#c93f6c!important}
+:is(.row:not(.off),.d-type) .when.now::before,:is(.row:not(.off),.d-type) .when.tdy::before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#fff;animation:whP 1.6s ease-out infinite}
+:is(.row:not(.off),.d-type) .when.now::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.34) 50%,transparent 75%);transform:translateX(-110%);animation:whS 2.8s ease-in-out infinite}
+.d-type .when.now,.d-type .when.tdy{margin-left:8px;font-size:12.5px;white-space:nowrap}
+@keyframes whP{0%{box-shadow:0 0 0 0 rgba(255,255,255,.75)}70%,100%{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+@keyframes whS{0%,35%{transform:translateX(-110%)}100%{transform:translateX(110%)}}
+@media(prefers-reduced-motion:reduce){.when.now.now::before,.when.tdy.tdy::before,.when.now.now::after{animation:none!important}}
 @media(prefers-reduced-motion:reduce){.row.tmr .when::before,.alga-admin .seg .tmr-b{animation:none}}
 /* дата слева, поиск справа */
 .lh{position:relative;--h:36px;height:40px;margin-bottom:9px}
