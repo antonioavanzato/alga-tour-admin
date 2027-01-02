@@ -1437,7 +1437,7 @@ function refreshData() { if (authToken) loadBookings().catch(console.error); }
     if(btn.classList.contains('spin'))return;
     btn.classList.add('spin');msg('обновляем…');
     fetch(G+'?a=sync').then(function(r){return r.json()}).then(function(d){
-      if(d.data&&d.data.updated)put(d.data.updated);
+      if(d.data&&d.data.updated)put(d.data.updated);else if(d.result!=='error')show();
       btn.classList.remove('spin');
       if(d.result==='error'){msg('сайт не ответил, данные прежние');setTimeout(show,4000);return}
       btn.classList.add('done');setTimeout(function(){btn.classList.remove('done')},1500);

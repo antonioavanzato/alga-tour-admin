@@ -92,8 +92,35 @@ function tourDatesFrom(text, now) {
   return out.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
 }
 
-function tourDates(html) {
-  return tourDatesFrom(html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '));
+// Блок тура, который правит Катя (текстовый блок на /avtorskie-tury): «Цена: 1790», «Основная цена: 1890», «Одноместное: 2490»,
+// строки с датами «06.03 — 13.03.27», к дате можно дописать «мест нет». Правила те же, что у кода самой страницы.
+// Возвращает { price, full, single, dates: [{ start, end, off? }] } или null, если блока нет. full — только когда она больше price.
+function tourFrom(html, now) {
+  var re = /<section[^>]*\btext-section\b[^>]*>([\s\S]*?)<\/section>/g, src = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, ' '), m;
+  while ((m = re.exec(src))) {
+    var r = { price: 0, full: 0, single: 0, dates: [] };
+    m[1].replace(/<br\s*\/?>|<\/(p|div|li|h\d)>/gi, '\n').replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;|[\u00a0\u2009\u202f]/g, ' ').split('\n').forEach(function (l) {
+      var x = /(основн|обычн|полн|одномест|предоплат)[^\d]{0,40}(\d{1,3}(?: \d{3})+|\d{3,5})/i.exec(l), k;
+      if (x) { k = x[1].toLowerCase(); if (k !== 'предоплат') r[k === 'одномест' ? 'single' : 'full'] = +x[2].replace(/ /g, ''); return; }
+      x = /(?:цена|стоимость)[^\d]{0,15}(\d{1,3}(?: \d{3})+|\d{3,5})/i.exec(l);
+      if (x) { r.price = +x[1].replace(/ /g, ''); return; }
+      tourDatesFrom(l, now).forEach(function (d) {
+        if (/мест нет|нет мест|продан|закрыт/i.test(l)) d.off = true;
+        r.dates.push(d);
+      });
+    });
+    if (!r.price && !r.dates.length) continue;
+    if (r.full <= r.price) r.full = 0;
+    r.dates.sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+    return r;
+  }
+  return null;
+}
+// Не нашлось блока — остаются прежние данные; нет цены — прежние цены
+function tourMerge(t, old) {
+  if (!t) return old && old.dates ? old : null;
+  if (!t.price && old && old.price) { t.price = old.price; t.full = old.full; t.single = old.single; }
+  return t;
 }
 
 // Сезоны отеля: заголовок с датами («С 21 ДЕКАБРЯ ПО 10 ЯНВАРЯ 2027 ГОДА») и первая картинка под ним — таблица цен.
@@ -210,22 +237,31 @@ async function getFacts() {
 }
 
 async function lang(prefix) {
-  const [exc, hot, tours] = await Promise.all(['/ekskursii', '/bron-oteley', '/avtorskie-tury'].map((p) => get(prefix + p)));
+  const [exc, hot] = await Promise.all(['/ekskursii', '/bron-oteley'].map((p) => get(prefix + p)));
   const e = cards(exc), h = cards(hot);
-  const td = tourDates(tours);
-  if (!td.length) throw new Error(`${prefix || 'ru'}: не найдено ни одной даты тура`);
   if (e.length < 3 || h.length < 3) throw new Error(`${prefix || 'ru'}: мало карточек (${e.length}/${h.length})`);
-  return { excursions: e, hotels: h, tours: { url: `${BASE}${prefix}/avtorskie-tury`, dates: td } };
+  return { excursions: e, hotels: h };
+}
+// Тур один для обоих языков, Катя правит русскую страницу — берём с неё
+async function getTour() {
+  let old = null, t = null;
+  try { old = JSON.parse(fs.readFileSync(OUT, 'utf8')).ru.tours; } catch (e) {}
+  try { t = tourFrom(await get('/avtorskie-tury')); } catch (e) { console.log(`::warning::Тур: ${e.message}`); }
+  if (!t || !t.price) console.log('::warning::Тур: на странице не нашлись ' + (t ? 'цены' : 'цены и даты') + ', оставлены прежние');
+  return tourMerge(t, old) || { dates: [] };
 }
 
 (async () => {
   try {
     const data = { updated: new Date().toISOString(), ru: await lang(''), en: await lang('/en') };
+    const tour = await getTour();
+    data.ru.tours = { ...tour, url: BASE + '/avtorskie-tury' };
+    data.en.tours = { ...tour, url: BASE + '/en/avtorskie-tury' };
     const ns = await addSeasons(data);
     const fc = await getFacts();
     data.facts = fc.facts;
     fs.writeFileSync(OUT, JSON.stringify(data, null, 1) + '\n');
-    console.log(`ok: ${data.ru.excursions.length} экскурсий, ${data.ru.hotels.length} отелей, ${data.ru.tours.dates.length} дат тура, ${ns} сезонов отелей, ${fc.n} цен и времён`);
+    console.log(`ok: ${data.ru.excursions.length} экскурсий, ${data.ru.hotels.length} отелей, тур $${tour.price || '—'}, дат ${tour.dates.length}, ${ns} сезонов отелей, ${fc.n} цен и времён`);
   } catch (e) {
     console.error('Не обновлено, оставлен прежний data.json:', e.message);
     process.exitCode = 1; // чтобы сбой был виден в GitHub Actions, а не выглядел успехом
