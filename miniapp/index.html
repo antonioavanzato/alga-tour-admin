@@ -547,9 +547,9 @@ const T={ru:{hi:'ALGA · Мальдивы',sub:'Экскурсии, отели �
 en:{hi:'ALGA · Maldives',sub:'Excursions, hotels and tours on Maafushi',exc:'Excursions',excS:'Sharks, rays, whale shark',hot:'Hotels',hotS:'Maafushi & Thoddoo',tour:'Signature tour',hit:'Bestseller',tourS:'5 islands, 5 excursions, 8 days',res:'Resort day trip',resS:'Beach day at a resort',div:'Diving',divS:'Dives with an instructor',near:'Upcoming tour dates',from:'from',pp:'per person',book:'Book',more:'Details',back:'← Back',fio:'Name',phone:'Phone / WhatsApp',date:'Date',people:'Number of people',ci:'Check-in',co:'Check-out',rooms:'Rooms',guests:'Guests',start:'Start',end:'End',isl:'Pick-up island',other:'Other island',priv:'I need a private transfer',notes:'Notes',agree:'I agree to the <a href="#" onclick="event.preventDefault();event.stopPropagation();openUrl(\'https://alga-tour.com/en/legal-privacy\')">privacy policy</a> and processing of personal data',agreeErr:'Please accept the privacy policy',send:'Send request',sending:'Sending…',ok:'Request sent!',okS:'We will contact you shortly.',close:'Close',eDate:'Please choose a date',eName:'Please enter your name',ePhone:'Phone in international format, e.g. +44 7700 900123',fail:'Could not send. Please message us on WhatsApp or Telegram.',ask:'Questions? Message us',choose:'What to book',upd:'Site data from'}}[L];
 
 /* Значения как в форме на сайте */
-const EXC_OPT=[['akuly','АКУЛЫ ПЕСЧАНАЯ КОСА ДЕЛЬФИНЫ СКАТЫ'],['kitov','СНОРКЛИНГ С КИТОВОЙ АКУЛОЙ'],['kaafu','HALF DAY'],['akvarium','АКВАРИУМ И МАЛЕ'],['male','МАЛЕ — СТОЛИЦА МАЛЬДИВ']];
-const HOT_OPT=[['palms_hotel','THE PALMS THOODOO'],['thod','THE PALMS THOODOO'],['grand','KAANI GRAND'],['kaani-palm','KAANI PALM HOTEL'],['arena','ARENA BEACH HOTEL'],['icom','ICOM BLUE MAAFUSHI']];
-const RESORTS=['OLHUVELHI SUN SIYAM','ADAARAN CLUB RANHALI','FIHALHOHI ISLAND','CENTARA RAS FUSHI'];
+const EXC_OPT=[['akuly','АКУЛЫ ПЕСЧАНАЯ КОСА ДЕЛЬФИНЫ СКАТЫ'],['kitov','СНОРКЛИНГ С КИТОВОЙ АКУЛОЙ'],['kaafu','HALF DAY'],['akvarium','АКВАРИУМ'],['male','МАЛЕ — СТОЛИЦА МАЛЬДИВ']];
+const HOT_OPT=[['palms_hotel','THE PALMS THODDOO'],['thod','THE PALMS THODDOO'],['grand','KAANI GRAND'],['kaani-palm','KAANI PALM HOTEL'],['arena','ARENA BEACH HOTEL'],['icom','ICOM BLUE MAAFUSHI']];
+const RESORTS=['OLHUVELI SUN SIYAM','ADAARAN CLUB RANHALI','FIHALHOHI ISLAND','CENTARA RAS FUSHI'];
 const ISL=['Мале','Хулуле','Маафуши','Гули','Рашиду'],ISL_EN=['Malé','Hulhulé','Maafushi','Gulhi','Rasdhoo']; /* в заявку всегда уходит русское название */
 const RES_IMG=['img/Ft7wMIg6tEdLZjtnYppPxQ.webp', 'img/OTtHS3NQe9MqVtvcamDkrQ.webp', 'img/M6MSmCziX51dTrMN6KUElg.webp', 'img/wS7cSp-uxzsvEonzwMSM1w.webp'];
 const RES_URL=['olhuveli-sun-siyam','adaaran-club-ranhali','fihalhohi-island-resort','centara-ras-fushi-resort'];
@@ -866,8 +866,9 @@ const XT={ru:{places:'Что увидим',inc:'Включено',exc:'Не вк
  en:{places:'What you will see',inc:'Included',exc:'Not included',prog:'Itinerary',prices:'Price',gal:'Photos',terms:'Booking terms',adult:'Per person',site:'Page on the website'}}[L];
 const xSlug=(c)=>c.url.toLowerCase().replace(/\/+$/,'').split('/').pop();
 function openExc(i){const c=((D&&D[L].excursions)||[])[i];if(!c)return;const X=XD[xSlug(c)],x=X&&fxo(X[L]);if(!x){openUrl(c.url);return}
+  const P0=c.price?(xSlug(c)==='male'?T.from+' ':'')+c.price:''; /* Мале: цена зависит от размера группы */
   hap();const li=(a,cl)=>`<ul class="xl${cl||''}">${a.map((t)=>`<li>${esc(t)}</li>`).join('')}</ul>`;
-  const pr=[[XT.adult,c.price||''],...x.prices.filter((p)=>/дрон|drone/i.test(p[0]))].filter((p)=>p[1]);
+  const pr=[[XT.adult,P0],...x.prices.filter((p)=>/дрон|drone/i.test(p[0]))].filter((p)=>p[1]);
   $('xd').innerHTML=`<button class="back" onclick="goBack()">${T.back}</button>
   <div class="xh">${c.img?`<img src="${esc(c.img)}" alt="">`:''}<div class="xht"><div class="l">${esc(c.label)}</div><h2>${esc(c.title)}</h2><div class="xtm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${esc(x.time)}</div></div></div>
   <p class="lede">${esc(c.text)}</p>
@@ -881,7 +882,7 @@ function openExc(i){const c=((D&&D[L].excursions)||[])[i];if(!c)return;const X=X
   <details class="fq xtr"><summary>${XT.terms}</summary>${XTERMS[L].map((t)=>`<p><b>${esc(t[0])}.</b> ${esc(t[1])}</p>`).join('')}</details>
   ${tourPromo()}<button class="btn g f" style="margin-top:14px" onclick="openUrl('${esc(c.url)}')">${XT.site}</button>
   ${contacts()}
-  <div class="pbuy"><span class="pp2">${esc(c.price||'')}</span><button class="btn" onclick="openForm('excursion',${i})">${T.book} →</button></div>`;
+  <div class="pbuy"><span class="pp2">${esc(P0)}</span><button class="btn" onclick="openForm('excursion',${i})">${T.book} →</button></div>`;
   show('xd')}
 /* Жесты в просмотре фото: влево/вправо — листать, вниз — закрыть (фото тянется за пальцем, фон бледнеет) */
 function zSwipe(w,len,step){let x0=null,y0=0,dx=0,dy=0,lock=0;const im=()=>w.querySelector('img');
