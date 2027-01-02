@@ -551,12 +551,13 @@ let authToken = localStorage.getItem('alga_token') || null;
 let authEmail = localStorage.getItem('alga_email') || null;
 
 async function api(action, { method = 'GET', body } = {}) {
+  const used = authToken; // ответ на запрос со старым токеном не должен сбрасывать новый вход
   const r = await fetch(`${API_URL}?action=${action}`, {
     method,
     headers: { 'Content-Type': 'application/json', ...(authToken ? { 'X-Alga-Token': authToken } : {}) },
     body: body ? JSON.stringify(body) : undefined,
   });
-  if (r.status === 401 && action !== 'login') { setAuth(null, null); showLogin(); throw new Error('unauthorized'); }
+  if (r.status === 401 && action !== 'login') { if (used === authToken) { setAuth(null, null); showLogin(); } throw new Error('unauthorized'); }
   if (!r.ok) throw new Error('api ' + r.status);
   return r.json();
 }
@@ -659,7 +660,11 @@ async function doLogin() {
     $('loginBtn').disabled = false;
   }
 }
+let outT = null;
+const outAsk = (on) => { clearTimeout(outT); outT = on ? setTimeout(outAsk, 4000) : null; $('logoutBtn').querySelector('b').textContent = on ? 'Нажмите ещё раз, чтобы выйти' : 'Выйти из аккаунта'; };
 $('logoutBtn').addEventListener('click', () => {
+  if (!outT) { outAsk(true); return; } // выход только вторым нажатием
+  outAsk(false);
   setAuth(null, null);
   if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
   showLogin();
@@ -1028,7 +1033,7 @@ $('tabbar').addEventListener('click', (e) => {
   }
   showView(b.dataset.v);
 });
-showView(curView);
+queueMicrotask(() => showView(curView)); // после загрузки всего кода: раздел «Настройки» пользуется функциями, которые объявлены ниже
 
 /* ── календарь по датам поездок ── */
 const MONTHS = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -1133,7 +1138,7 @@ $('vStats').addEventListener('click', (e) => {
 });
 
 /* ── самообновление PWA: айфон держит старую страницу долго, поэтому проверяем версию сами ── */
-const ALGA_BUILD = '20261229165508';
+const ALGA_BUILD = '20270102160500';
 async function checkUpdate() {
   try {
     const r = await fetch(location.pathname + '?v=' + Date.now(), { cache: 'no-store' });
@@ -1767,17 +1772,23 @@ body::before{background:
 document.addEventListener('click',function(e){try{if(navigator.vibrate&&e.isTrusted&&e.target.closest&&e.target.closest('.alga-admin button,.alga-modal button,.alga-modal a,.alga-admin summary'))navigator.vibrate(10)}catch(err){}},true);
 (function(){try{
   if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;
-  var SEL='#tabbar button,#seg button,#vCal [data-nav],#vCal [data-today],#syncBtn,#bellBtn,#pkSet,#pushFix,#logoutBtn,.d-back,#copyPhone,#dSt button,#delBtn,#vStats [data-per]'; /* строки статистики не включать: переключатель перехватывает палец и мешает прокрутке */
+  var SEL='#tabbar button,#seg button,#vCal [data-nav],#vCal [data-today],#syncBtn,#bellBtn,#pkSet,#pushFix,.d-back,#copyPhone,#dSt button,#delBtn,#vStats [data-per]'; /* «Выйти» сюда не включать: накладка могла оказаться над другой кнопкой; */ /* строки статистики не включать: переключатель перехватывает палец и мешает прокрутке */
   function place(){try{document.querySelectorAll(SEL).forEach(function(b){
     var i=b._hs;if(!b.offsetWidth||!b.offsetParent){if(i)i.remove();return}
     if(!i){i=b._hs=document.createElement('input');i.type='checkbox';i.setAttribute('switch','');i.className='hap-sw';i.tabIndex=-1;i.setAttribute('aria-hidden','true');
-      i.addEventListener('click',function(e){e.stopPropagation();i.blur();b.click()})}
+      i.addEventListener('click',function(e){e.stopPropagation();i.blur();
+        /* кнопка успела сдвинуться — чужое нажатие не принимаем */
+        var r=b.getBoundingClientRect(),x=e.clientX,y=e.clientY;
+        if((x||y)&&(x<r.left-2||x>r.right+2||y<r.top-2||y>r.bottom+2)){place();return}
+        b.click()})}
     if(b.parentNode.offsetParent!==b.offsetParent&&b.parentNode!==b.offsetParent)return;
     var c='position:absolute;margin:0;opacity:0;z-index:3;-webkit-tap-highlight-color:transparent;left:'+b.offsetLeft+'px;top:'+b.offsetTop+'px;width:'+b.offsetWidth+'px;height:'+b.offsetHeight+'px';
     if(i._c!==c){i._c=c;i.style.cssText=c}
     if(i.parentNode!==b.parentNode)b.parentNode.appendChild(i)})}catch(e){}}
   var t=0;function later(){clearTimeout(t);t=setTimeout(place,60)}
   ['seg','vCal','modalBox'].forEach(function(id){var x=document.getElementById(id);if(x)new MutationObserver(later).observe(x,{childList:true})});
+  /* список сдвинулся — накладки переезжают сразу, до отрисовки */
+  if(window.ResizeObserver){var ro=new ResizeObserver(place);['vSet','modalBox','vCal','vStats','seg'].forEach(function(id){var x=document.getElementById(id);if(!x)return;ro.observe(x);if(id==='vSet')[].forEach.call(x.children,function(c){if(!c.classList.contains('hap-sw'))ro.observe(c)})})}
   document.addEventListener('click',later,true);window.addEventListener('resize',later);window.addEventListener('load',later);
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(later);later();setInterval(place,2000);
 }catch(e){}})();

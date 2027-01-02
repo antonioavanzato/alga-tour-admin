@@ -1052,13 +1052,22 @@ home();
     const q=[...new Set([...(d.excursions||[]),...(d.hotels||[]),...resCards()].map((x)=>x.img).concat('dive.jpg',TOUR_IMG,VIP_IMG,PRE.feat,PRE.list.flat()).filter(Boolean))];
     const next=()=>{const u=q.shift();if(!u)return;const m=new Image();keep.push(m);m.onload=m.onerror=next;m.src=u};for(let i=0;i<4;i++)next()}
 })();
-fetch('data.json?'+Date.now().toString().slice(0,-5)).then((r)=>r.json()).then((j)=>{D=locD(j);home();if(document.querySelector('.v.on').id==='td')tourLive()}).catch(()=>{}).finally(()=>{
+/* Цена и даты тура: последний ответ скрипта помним на телефоне, чтобы при открытии не мелькала старая цена из data.json */
+const gasGet=()=>fetch('https://script.google.com/macros/s/AKfycbzkJYlcK_Ha1DBa8jGYEWHyRL_6MktRm6qytWjEXiA0BDckH4ahVRSikz_nTm1JUMMQ/exec?a=data').then((r)=>r.json());
+let gasT=Date.now();const gas0=gasGet().catch(()=>null);
+const tourMem=(j)=>{try{const c=JSON.parse(localStorage.getItem('alga_tour')||'null');if(c&&c.ru&&c.en&&new Date(c.u)>new Date(j.updated)){j.ru.tours=c.ru;j.en.tours=c.en}}catch(e){}return j};
+fetch('data.json?'+Date.now().toString().slice(0,-5)).then((r)=>r.json()).then((j)=>{D=locD(tourMem(j));home();if(document.querySelector('.v.on').id==='td')tourLive()}).catch(()=>{}).finally(()=>{
 /* Свежие данные от Google-скрипта (обновляется раз в сутки и кнопкой в админке). Картинки, которых у него нет, берём из data.json */
-fetch('https://script.google.com/macros/s/AKfycbzkJYlcK_Ha1DBa8jGYEWHyRL_6MktRm6qytWjEXiA0BDckH4ahVRSikz_nTm1JUMMQ/exec?a=data').then((r)=>r.json()).then((g)=>{if(!g||!g.ru||!g.updated)return;
-  const old=D;if(old&&new Date(old.updated)>new Date(g.updated))return;
+const gasPut=(g,again)=>{if(!g||!g.ru||!g.updated)return;
+  const old=D;if(old&&(new Date(old.updated)>new Date(g.updated)||(again&&old.updated===g.updated)))return;
+  try{if(g.ru.tours&&g.ru.tours.price&&g.en.tours)localStorage.setItem('alga_tour',JSON.stringify({u:g.updated,ru:g.ru.tours,en:g.en.tours}))}catch(e){}
   if(old)for(const l of['ru','en'])for(const k of['excursions','hotels'])(g[l][k]||[]).forEach((c)=>{if(!c.img){const o=(old[l][k]||[]).find((x)=>x.url===c.url);if(o)c.img=o.img}});
   /* чего нет в ответе Google-скрипта (сезоны, цены, даты тура) — берём из data.json */
   if(old&&old.facts){g.facts=g.facts||{};for(const k in old.facts)g.facts[k]=Object.assign({},old.facts[k],g.facts[k])}
   if(old)for(const l of['ru','en']){g[l].hotels.forEach((c)=>{const o=(old[l].hotels||[]).find((x)=>xSlug(x)===xSlug(c));if(o&&o.seasons&&!c.seasons)c.seasons=o.seasons});if(!g[l].tours||!g[l].tours.price)g[l].tours=old[l].tours}
-  D=locD(g);const on=document.querySelector('.v.on').id;if(on==='home')home();if(on==='td')tourLive()}).catch(()=>{});});
+  D=locD(g);const on=document.querySelector('.v.on').id;if(on==='home')home();if(on==='td')tourLive()};
+gas0.then((g)=>gasPut(g)).catch(()=>{});
+/* приложение развернули снова: перечитать цены и даты, не чаще раза в минуту */
+const gasAgain=()=>{if(document.hidden||Date.now()-gasT<60000)return;gasT=Date.now();gasGet().then((g)=>gasPut(g,true)).catch(()=>{})};
+document.addEventListener('visibilitychange',gasAgain);try{tg.onEvent('activated',gasAgain)}catch(e){}});
 </script></body></html>
