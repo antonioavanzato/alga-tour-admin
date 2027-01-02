@@ -166,8 +166,8 @@
    }
   ],
   "tours": {
-   "price": 1790,
-   "full": 1890,
+   "price": 1890,
+   "full": 0,
    "single": 2490,
    "dates": [
     {
@@ -344,8 +344,8 @@
    }
   ],
   "tours": {
-   "price": 1790,
-   "full": 1890,
+   "price": 1890,
+   "full": 0,
    "single": 2490,
    "dates": [
     {
